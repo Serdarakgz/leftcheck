@@ -167,6 +167,14 @@ class MainActivity : ComponentActivity() {
                 ) {
                     add(Manifest.permission.POST_NOTIFICATIONS)
                 }
+                if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) &&
+                    (ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.ACTIVITY_RECOGNITION,
+                    ) != PackageManager.PERMISSION_GRANTED)
+                ) {
+                    add(Manifest.permission.ACTIVITY_RECOGNITION)
+                }
             }
         }
     }
