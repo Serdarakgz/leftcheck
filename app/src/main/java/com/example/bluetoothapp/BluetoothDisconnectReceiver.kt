@@ -11,6 +11,9 @@ import android.os.Build
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class BluetoothDisconnectReceiver : BroadcastReceiver() {
 
@@ -24,8 +27,23 @@ class BluetoothDisconnectReceiver : BroadcastReceiver() {
         ) ?: return
 
         val deviceName = getBondedDeviceName(context, device) ?: return
-        Log.d(TAG, "Bluetooth device disconnected: $deviceName")
-        NotificationHelper.showDisconnectNotification(context, deviceName)
+        val appContext = context.applicationContext
+        val pendingResult = goAsync()
+
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val savedDevice = AppDatabase.getInstance(appContext)
+                    .monitoredDeviceDao()
+                    .getDeviceByMac(device.address)
+
+                if (savedDevice?.isMonitored == true) {
+                    Log.d(TAG, "Bluetooth device disconnected: $deviceName")
+                    NotificationHelper.showDisconnectNotification(appContext, deviceName)
+                }
+            } finally {
+                pendingResult.finish()
+            }
+        }
     }
 
     @SuppressLint("MissingPermission")
