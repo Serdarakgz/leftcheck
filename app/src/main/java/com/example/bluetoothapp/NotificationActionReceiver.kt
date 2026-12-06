@@ -12,13 +12,22 @@ class NotificationActionReceiver : BroadcastReceiver() {
         if (intent.action != ACTION_WITH_ME) return
 
         val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, DEFAULT_NOTIFICATION_ID)
-        Log.d(TAG, "User confirmed device is with them (notificationId=$notificationId)")
+        val macAddress = intent.getStringExtra(EXTRA_MAC_ADDRESS)
+        if (macAddress != null) {
+            Log.d(
+                TAG,
+                "User confirmed device is with them (notificationId=$notificationId, macAddress=$macAddress)",
+            )
+        } else {
+            Log.d(TAG, "User confirmed device is with them (notificationId=$notificationId)")
+        }
         NotificationManagerCompat.from(context).cancel(notificationId)
     }
 
     companion object {
         const val ACTION_WITH_ME = "com.example.bluetoothapp.ACTION_WITH_ME"
         const val EXTRA_NOTIFICATION_ID = "extra_notification_id"
+        const val EXTRA_MAC_ADDRESS = "extra_mac_address"
         private const val DEFAULT_NOTIFICATION_ID = 1001
         private const val TAG = "NotificationAction"
     }
