@@ -23,12 +23,13 @@ class BluetoothDisconnectReceiver : BroadcastReceiver() {
             BluetoothDevice::class.java,
         ) ?: return
 
-        val deviceName = readDeviceName(context, device)
+        val deviceName = getBondedDeviceName(context, device) ?: return
         Log.d(TAG, "Bluetooth device disconnected: $deviceName")
+        NotificationHelper.showDisconnectNotification(context, deviceName)
     }
 
     @SuppressLint("MissingPermission")
-    private fun readDeviceName(context: Context, device: BluetoothDevice): String {
+    private fun getBondedDeviceName(context: Context, device: BluetoothDevice): String? {
         val hasPermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             ContextCompat.checkSelfPermission(
                 context,
@@ -41,11 +42,10 @@ class BluetoothDisconnectReceiver : BroadcastReceiver() {
             ) == PackageManager.PERMISSION_GRANTED
         }
 
-        return if (hasPermission) {
-            device.name ?: "Unknown device"
-        } else {
-            "Unknown device (missing Bluetooth permission)"
-        }
+        if (!hasPermission) return null
+        if (device.bondState != BluetoothDevice.BOND_BONDED) return null
+
+        return device.name ?: "Unknown device"
     }
 
     companion object {

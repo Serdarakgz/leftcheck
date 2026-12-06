@@ -29,20 +29,34 @@ class MainActivity : ComponentActivity() {
         setContent {
             BluetoothAppTheme {
                 val context = LocalContext.current
-                val bluetoothPermissionLauncher = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.RequestPermission(),
-                ) { isGranted ->
-                    Log.d(TAG, "BLUETOOTH_CONNECT permission granted: $isGranted")
+                val permissionLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.RequestMultiplePermissions(),
+                ) { results ->
+                    Log.d(TAG, "Permission results: $results")
                 }
 
                 LaunchedEffect(Unit) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                        (ContextCompat.checkSelfPermission(
-                            context,
-                            Manifest.permission.BLUETOOTH_CONNECT,
-                        ) != PackageManager.PERMISSION_GRANTED)
-                    ) {
-                        bluetoothPermissionLauncher.launch(Manifest.permission.BLUETOOTH_CONNECT)
+                    val permissionsToRequest = buildList {
+                        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) &&
+                            (ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.BLUETOOTH_CONNECT,
+                            ) != PackageManager.PERMISSION_GRANTED)
+                        ) {
+                            add(Manifest.permission.BLUETOOTH_CONNECT)
+                        }
+                        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) &&
+                            (ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.POST_NOTIFICATIONS,
+                            ) != PackageManager.PERMISSION_GRANTED)
+                        ) {
+                            add(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }
+
+                    if (permissionsToRequest.isNotEmpty()) {
+                        permissionLauncher.launch(permissionsToRequest.toTypedArray())
                     }
                 }
 
