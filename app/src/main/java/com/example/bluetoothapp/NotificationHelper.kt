@@ -68,10 +68,6 @@ object NotificationHelper {
         }
     }
 
-    fun showDisconnectNotification(context: Context, deviceName: String) {
-        showTier1SilentNotification(context, "00:00:00:00:00:00", deviceName)
-    }
-
     fun showTier1SilentNotification(
         context: Context,
         macAddress: String,

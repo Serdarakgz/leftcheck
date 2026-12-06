@@ -44,7 +44,22 @@ class StepMonitorService : Service(), SensorEventListener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_START_MONITORING -> handleStartMonitoring(intent)
+            ACTION_START_MONITORING -> {
+                try {
+                    startForeground(
+                        NotificationHelper.SERVICE_NOTIFICATION_ID,
+                        NotificationHelper.buildServiceNotification(
+                            this,
+                            sessions.size.coerceAtLeast(1),
+                        ),
+                    )
+                } catch (e: SecurityException) {
+                    Log.e(TAG, "Failed to start foreground service due to SecurityException", e)
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
+                handleStartMonitoring(intent)
+            }
             ACTION_ACKNOWLEDGE_WITH_ME -> handleAcknowledgeWithMe(intent)
             ACTION_DEVICE_RECONNECTED -> handleDeviceReconnected(intent)
             else -> {

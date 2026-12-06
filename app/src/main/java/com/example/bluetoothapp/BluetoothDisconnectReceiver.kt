@@ -24,7 +24,7 @@ class BluetoothDisconnectReceiver : BroadcastReceiver() {
         val bluetoothManager =
             context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
         if (bluetoothManager?.adapter?.isEnabled != true) {
-            Log.d(TAG, "Disconnect ignored: phone Bluetooth is turning off or disabled")
+            DebugLog.log(context, TAG, "Disconnect ignored: phone Bluetooth is turning off or disabled")
             return
         }
 
@@ -45,7 +45,31 @@ class BluetoothDisconnectReceiver : BroadcastReceiver() {
                     .getDeviceByMac(device.address)
 
                 if (savedDevice?.isMonitored == true) {
-                    Log.d(TAG, "Bluetooth device disconnected: $deviceName")
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        val hasActivityRecognition = ContextCompat.checkSelfPermission(
+                            appContext,
+                            Manifest.permission.ACTIVITY_RECOGNITION,
+                        ) == PackageManager.PERMISSION_GRANTED
+                        if (!hasActivityRecognition) {
+                            DebugLog.log(
+                                appContext,
+                                TAG,
+                                "ACTIVITY_RECOGNITION permission missing; cannot start StepMonitorService for $deviceName",
+                            )
+                            NotificationHelper.showTier1SilentNotification(
+                                appContext,
+                                device.address,
+                                deviceName,
+                            )
+                            return@launch
+                        }
+                    }
+
+                    DebugLog.log(
+                        appContext,
+                        TAG,
+                        "Starting StepMonitorService for deviceName=$deviceName, deviceType=${savedDevice.deviceType}, mac=${device.address}",
+                    )
                     val serviceIntent = Intent(appContext, StepMonitorService::class.java).apply {
                         action = StepMonitorService.ACTION_START_MONITORING
                         putExtra(StepMonitorService.EXTRA_MAC_ADDRESS, device.address)
