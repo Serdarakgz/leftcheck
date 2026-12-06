@@ -3,6 +3,7 @@ package com.example.bluetoothapp
 import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -19,6 +20,13 @@ class BluetoothDisconnectReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != BluetoothDevice.ACTION_ACL_DISCONNECTED) return
+
+        val bluetoothManager =
+            context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
+        if (bluetoothManager?.adapter?.isEnabled != true) {
+            Log.d(TAG, "Disconnect ignored: phone Bluetooth is turning off or disabled")
+            return
+        }
 
         val device = IntentCompat.getParcelableExtra(
             intent,
