@@ -12,8 +12,8 @@ import androidx.core.content.ContextCompat
 
 object NotificationHelper {
 
-    private const val CHANNEL_ID = "disconnect_alerts"
-    private const val CHANNEL_NAME = "Disconnect Alerts"
+    private const val CHANNEL_ID = "disconnect_silent_alerts"
+    private const val CHANNEL_NAME = "Silent Disconnect Alerts"
     private const val NOTIFICATION_ID = 1001
 
     fun createNotificationChannel(context: Context) {
@@ -21,7 +21,7 @@ object NotificationHelper {
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 CHANNEL_NAME,
-                NotificationManager.IMPORTANCE_HIGH,
+                NotificationManager.IMPORTANCE_LOW,
             ).apply {
                 description = "Alerts when a Bluetooth device disconnects"
             }
@@ -45,7 +45,9 @@ object NotificationHelper {
                 .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
                 .setContentTitle("Bluetooth Disconnected")
                 .setContentText("$deviceName disconnected")
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setSilent(true)
                 .setAutoCancel(true)
                 .build()
 
