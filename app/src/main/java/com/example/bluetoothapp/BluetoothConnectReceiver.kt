@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
@@ -32,7 +31,7 @@ class BluetoothConnectReceiver : BroadcastReceiver() {
         if (!isBondedWithPermission(context, device)) return
 
         val macAddress = device.address
-        Log.d(TAG, "Bonded Bluetooth device connected: $macAddress")
+        DebugLog.log(context, TAG, "Bonded Bluetooth device reconnected: $macAddress")
 
         NotificationManagerCompat.from(context)
             .cancel(NotificationHelper.notificationIdFor(macAddress))

@@ -25,6 +25,7 @@ class StepMonitorService : Service(), SensorEventListener {
         var tier1TriggeredAtSteps: Long? = null,
         var isAcknowledged: Boolean = false,
         var acknowledgedAtSteps: Long? = null,
+        var lastLoggedMilestone: Long = -1L,
     )
 
     private val sessions = mutableMapOf<String, MonitoringSession>()
@@ -89,11 +90,12 @@ class StepMonitorService : Service(), SensorEventListener {
             customChecklist = customChecklist,
             startedAtElapsedMs = SystemClock.elapsedRealtime(),
         )
+        DebugLog.log(this, TAG, "Monitoring started for $deviceName ($macAddress), type=$deviceType")
 
         updateForegroundNotification()
 
         if (!ensureStepCounterRegistered()) {
-            Log.w(TAG, "Step counter sensor unavailable; triggering immediate fallback alert for $deviceName")
+            DebugLog.log(this, TAG, "Step counter sensor unavailable; triggering immediate fallback alert for $deviceName ($macAddress)")
             if (config.isSingleTierChecklist) {
                 NotificationHelper.showTier2UrgentNotification(
                     context = this,
@@ -127,7 +129,7 @@ class StepMonitorService : Service(), SensorEventListener {
 
         session.isAcknowledged = true
         session.acknowledgedAtSteps = lastKnownTotalSteps
-        Log.d(TAG, "Session acknowledged with 'With Me': $macAddress at steps=$lastKnownTotalSteps")
+        DebugLog.log(this, TAG, "'With Me' acknowledged for $macAddress at step count=$lastKnownTotalSteps")
     }
 
     private fun handleDeviceReconnected(intent: Intent) {
@@ -136,7 +138,7 @@ class StepMonitorService : Service(), SensorEventListener {
         NotificationManagerCompat.from(this).cancel(NotificationHelper.notificationIdFor(macAddress))
 
         if (removed != null) {
-            Log.d(TAG, "Device reconnected; stopped monitoring $macAddress")
+            DebugLog.log(this, TAG, "Device reconnected; stopped monitoring $macAddress")
         }
 
         if (sessions.isEmpty()) {
@@ -157,6 +159,7 @@ class StepMonitorService : Service(), SensorEventListener {
         for ((macAddress, session) in sessions) {
             if (session.initialSteps == null) {
                 session.initialSteps = totalSteps
+                DebugLog.log(this, TAG, "Initial baseline steps recorded for ${session.deviceName} ($macAddress): $totalSteps")
             }
             if (session.isAcknowledged && (session.acknowledgedAtSteps == null)) {
                 session.acknowledgedAtSteps = totalSteps
@@ -164,6 +167,12 @@ class StepMonitorService : Service(), SensorEventListener {
 
             val initialSteps = session.initialSteps ?: totalSteps
             val delta = (totalSteps - initialSteps).coerceAtLeast(0L)
+
+            val currentMilestone = delta / 10
+            if (currentMilestone > session.lastLoggedMilestone && currentMilestone > 0) {
+                session.lastLoggedMilestone = currentMilestone
+                DebugLog.log(this, TAG, "Step delta milestone reached for ${session.deviceName} ($macAddress): ${currentMilestone * 10} steps (total=$totalSteps)")
+            }
 
             if (session.config.isSingleTierChecklist) {
                 if (delta >= session.config.tier1Steps) {
@@ -174,6 +183,7 @@ class StepMonitorService : Service(), SensorEventListener {
                         contentText = session.customChecklist
                             ?: "Check wallet, bag, and phone charger before leaving your car.",
                     )
+                    DebugLog.log(this, TAG, "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) at delta=$delta steps")
                     completedMacs.add(macAddress)
                 }
             } else {
@@ -185,6 +195,7 @@ class StepMonitorService : Service(), SensorEventListener {
                     )
                     session.tier1Shown = true
                     session.tier1TriggeredAtSteps = totalSteps
+                    DebugLog.log(this, TAG, "Tier 1 silent alert triggered for ${session.deviceName} ($macAddress) at delta=$delta steps")
                 } else if (session.tier1Shown) {
                     if (session.isAcknowledged) {
                         val ackBase = session.acknowledgedAtSteps
@@ -198,6 +209,7 @@ class StepMonitorService : Service(), SensorEventListener {
                                 deviceName = session.deviceName,
                                 contentText = "${session.deviceName} is still disconnected after walking further.",
                             )
+                            DebugLog.log(this, TAG, "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) after acknowledgement at ackDelta=$ackDelta steps")
                             completedMacs.add(macAddress)
                         }
                     } else {
@@ -210,6 +222,7 @@ class StepMonitorService : Service(), SensorEventListener {
                                 deviceName = session.deviceName,
                                 contentText = "${session.deviceName} is still disconnected. Did you leave it behind?",
                             )
+                            DebugLog.log(this, TAG, "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) unacknowledged at unackDelta=$unackDelta steps")
                             completedMacs.add(macAddress)
                         }
                     }
@@ -239,6 +252,7 @@ class StepMonitorService : Service(), SensorEventListener {
             sensorManager?.unregisterListener(this)
             isSensorRegistered = false
         }
+        DebugLog.log(this, TAG, "StepMonitorService destroyed")
         super.onDestroy()
     }
 
@@ -281,7 +295,7 @@ class StepMonitorService : Service(), SensorEventListener {
         if (expiredMacs.isNotEmpty()) {
             expiredMacs.forEach { mac ->
                 sessions.remove(mac)
-                Log.d(TAG, "Monitoring session timed out for $mac")
+                DebugLog.log(this, TAG, "Monitoring session timed out for $mac")
             }
             if (sessions.isEmpty()) {
                 stopSelf()

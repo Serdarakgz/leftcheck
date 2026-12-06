@@ -1,6 +1,8 @@
 package com.example.bluetoothapp
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -13,6 +15,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,10 +23,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -43,6 +49,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -205,6 +212,11 @@ fun LeftCheckScreen(
     val protectedCount = remember(monitoredDevices) {
         monitoredDevices.count { it.isMonitored }
     }
+    var showLogsDialog by remember { mutableStateOf(false) }
+
+    if (showLogsDialog) {
+        DebugLogsDialog(onDismiss = { showLogsDialog = false })
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -212,6 +224,9 @@ fun LeftCheckScreen(
             TopAppBar(
                 title = { Text(text = "LeftCheck") },
                 actions = {
+                    TextButton(onClick = { showLogsDialog = true }) {
+                        Text(text = "Logs")
+                    }
                     TextButton(onClick = onRefreshClick) {
                         Text(text = "Refresh")
                     }
@@ -396,6 +411,61 @@ private fun EmptyDevicesCard(
             }
         }
     }
+}
+
+@Composable
+private fun DebugLogsDialog(
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    var logText by remember { mutableStateOf(DebugLog.readAll(context)) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = "Debug Logs") },
+        text = {
+            val scrollState = rememberScrollState()
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 400.dp)
+                    .verticalScroll(scrollState),
+            ) {
+                Text(
+                    text = logText,
+                    fontFamily = FontFamily.Monospace,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = "Close")
+            }
+        },
+        dismissButton = {
+            Row {
+                TextButton(
+                    onClick = {
+                        val clipboard =
+                            context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        val clip = ClipData.newPlainText("LeftCheck Debug Logs", logText)
+                        clipboard.setPrimaryClip(clip)
+                    },
+                ) {
+                    Text(text = "Copy")
+                }
+                TextButton(
+                    onClick = {
+                        DebugLog.clear(context)
+                        logText = DebugLog.readAll(context)
+                    },
+                ) {
+                    Text(text = "Clear")
+                }
+            }
+        },
+    )
 }
 
 @Preview(showBackground = true)

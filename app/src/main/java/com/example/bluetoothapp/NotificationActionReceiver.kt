@@ -14,9 +14,10 @@ class NotificationActionReceiver : BroadcastReceiver() {
         val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, DEFAULT_NOTIFICATION_ID)
         val macAddress = intent.getStringExtra(EXTRA_MAC_ADDRESS)
         if (macAddress != null) {
-            Log.d(
+            DebugLog.log(
+                context,
                 TAG,
-                "User confirmed device is with them (notificationId=$notificationId, macAddress=$macAddress)",
+                "'With Me' tapped for mac=$macAddress, notificationId=$notificationId",
             )
             val ackIntent = Intent(context, StepMonitorService::class.java).apply {
                 action = StepMonitorService.ACTION_ACKNOWLEDGE_WITH_ME
