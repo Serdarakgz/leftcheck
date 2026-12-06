@@ -42,6 +42,14 @@
         </receiver>
 
         <receiver
+            android:name=".BluetoothConnectReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
             android:name=".NotificationActionReceiver"
             android:exported="false" />
 

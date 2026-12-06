@@ -18,6 +18,15 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 TAG,
                 "User confirmed device is with them (notificationId=$notificationId, macAddress=$macAddress)",
             )
+            val ackIntent = Intent(context, StepMonitorService::class.java).apply {
+                action = StepMonitorService.ACTION_ACKNOWLEDGE_WITH_ME
+                putExtra(StepMonitorService.EXTRA_MAC_ADDRESS, macAddress)
+            }
+            try {
+                context.startService(ackIntent)
+            } catch (_: Exception) {
+                // Service is not running or background start is restricted; safe no-op.
+            }
         } else {
             Log.d(TAG, "User confirmed device is with them (notificationId=$notificationId)")
         }

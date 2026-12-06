@@ -46,7 +46,33 @@ class BluetoothDisconnectReceiver : BroadcastReceiver() {
 
                 if (savedDevice?.isMonitored == true) {
                     Log.d(TAG, "Bluetooth device disconnected: $deviceName")
-                    NotificationHelper.showDisconnectNotification(appContext, deviceName)
+                    val serviceIntent = Intent(appContext, StepMonitorService::class.java).apply {
+                        action = StepMonitorService.ACTION_START_MONITORING
+                        putExtra(StepMonitorService.EXTRA_MAC_ADDRESS, device.address)
+                        putExtra(StepMonitorService.EXTRA_DEVICE_NAME, deviceName)
+                        putExtra(StepMonitorService.EXTRA_DEVICE_TYPE, savedDevice.deviceType)
+                        putExtra(
+                            StepMonitorService.EXTRA_CUSTOM_CHECKLIST,
+                            savedDevice.customChecklist,
+                        )
+                    }
+                    try {
+                        ContextCompat.startForegroundService(appContext, serviceIntent)
+                    } catch (e: SecurityException) {
+                        Log.w(TAG, "Foreground service start blocked (SecurityException)", e)
+                        NotificationHelper.showTier1SilentNotification(
+                            appContext,
+                            device.address,
+                            deviceName,
+                        )
+                    } catch (e: IllegalStateException) {
+                        Log.w(TAG, "Foreground service start blocked (IllegalStateException)", e)
+                        NotificationHelper.showTier1SilentNotification(
+                            appContext,
+                            device.address,
+                            deviceName,
+                        )
+                    }
                 }
             } finally {
                 pendingResult.finish()
