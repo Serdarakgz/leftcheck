@@ -3,7 +3,9 @@ package com.example.bluetoothapp
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -41,6 +43,17 @@ object NotificationHelper {
                 Manifest.permission.POST_NOTIFICATIONS,
             ) == PackageManager.PERMISSION_GRANTED)
         ) {
+            val withMeIntent = Intent(context, NotificationActionReceiver::class.java).apply {
+                action = NotificationActionReceiver.ACTION_WITH_ME
+                putExtra(NotificationActionReceiver.EXTRA_NOTIFICATION_ID, NOTIFICATION_ID)
+            }
+            val withMePendingIntent = PendingIntent.getBroadcast(
+                context,
+                1,
+                withMeIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
                 .setContentTitle("Bluetooth Disconnected")
@@ -49,6 +62,7 @@ object NotificationHelper {
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setSilent(true)
                 .setAutoCancel(true)
+                .addAction(0, "With Me", withMePendingIntent)
                 .build()
 
             NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
