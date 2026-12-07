@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
                 val refreshDevices = {
                     hasBluetoothPermission = hasBluetoothConnectPermission(context)
                     pairedDevices = PairedDevicesHelper.getPairedDevices(context)
+                    ActivityTransitionManager.registerTransitions(context)
                 }
 
                 val permissionLauncher = rememberLauncherForActivityResult(

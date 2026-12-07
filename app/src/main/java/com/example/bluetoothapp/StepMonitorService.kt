@@ -79,6 +79,8 @@ class StepMonitorService : Service(), SensorEventListener {
             return
         }
 
+        ActivityTransitionManager.registerTransitions(this)
+
         val deviceName = intent.getStringExtra(EXTRA_DEVICE_NAME) ?: "Unknown device"
         val deviceType = intent.getStringExtra(EXTRA_DEVICE_TYPE) ?: "EARBUDS"
         val customChecklist = intent.getStringExtra(EXTRA_CUSTOM_CHECKLIST)

@@ -53,6 +53,10 @@
             android:name=".NotificationActionReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".ActivityTransitionReceiver"
+            android:exported="true" />
+
         <service
             android:name=".StepMonitorService"
             android:exported="false"
