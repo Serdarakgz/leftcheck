@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Bold cartoon hero shield with thick crisp checkmark cutout -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12.0,1.9 L20.0,5.1 C20.6,5.4 21.0,6.0 21.0,6.6 L21.0,11.8 C21.0,17.0 17.2,20.9 12.0,22.3 C6.8,20.9 3.0,17.0 3.0,11.8 L3.0,6.6 C3.0,6.0 3.4,5.4 4.0,5.1 Z M16.1,8.7 L10.8,14.0 L8.2,11.4 C7.6,10.8 6.7,10.8 6.1,11.4 C5.6,12.0 5.6,12.9 6.1,13.5 L9.8,17.1 C10.4,17.7 11.3,17.7 11.9,17.1 L18.2,10.8 C18.8,10.2 18.8,9.3 18.2,8.7 C17.6,8.1 16.7,8.1 16.1,8.7 Z" />
+</vector>
