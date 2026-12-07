@@ -26,6 +26,8 @@ class StepMonitorService : Service(), SensorEventListener {
         var isAcknowledged: Boolean = false,
         var acknowledgedAtSteps: Long? = null,
         var lastLoggedMilestone: Long = -1L,
+        var vehiclePauseStartStepCount: Long? = null,
+        var vehicleSafetyValveTriggered: Boolean = false,
     )
 
     private val sessions = mutableMapOf<String, MonitoringSession>()
@@ -157,6 +159,7 @@ class StepMonitorService : Service(), SensorEventListener {
         lastKnownTotalSteps = totalSteps
 
         val completedMacs = mutableListOf<String>()
+        val inVehicle = VehicleStateStore.isInVehicle(this)
 
         for ((macAddress, session) in sessions) {
             if (session.initialSteps == null) {
@@ -165,6 +168,45 @@ class StepMonitorService : Service(), SensorEventListener {
             }
             if (session.isAcknowledged && (session.acknowledgedAtSteps == null)) {
                 session.acknowledgedAtSteps = totalSteps
+            }
+
+            val isCarProfile = session.config.isSingleTierChecklist
+
+            if (!isCarProfile && inVehicle && !session.vehicleSafetyValveTriggered) {
+                if (session.vehiclePauseStartStepCount == null) {
+                    session.vehiclePauseStartStepCount = totalSteps
+                    DebugLog.log(
+                        this,
+                        TAG,
+                        "In-vehicle filter paused alerts for ${session.deviceName} ($macAddress) at step=$totalSteps",
+                    )
+                }
+                val vehicleSteps = totalSteps - session.vehiclePauseStartStepCount!!
+                if (vehicleSteps >= VEHICLE_SAFETY_VALVE_STEPS) {
+                    session.vehicleSafetyValveTriggered = true
+                    session.vehiclePauseStartStepCount = null
+                    DebugLog.log(
+                        this,
+                        TAG,
+                        "Vehicle safety valve triggered for ${session.deviceName} after $vehicleSteps in-vehicle steps; resuming alert evaluation",
+                    )
+                } else {
+                    continue
+                }
+            } else {
+                if (!inVehicle && (session.vehiclePauseStartStepCount != null)) {
+                    val discardedVehicleSteps = (totalSteps - session.vehiclePauseStartStepCount!!).coerceAtLeast(0L)
+                    session.initialSteps = (session.initialSteps ?: totalSteps) + discardedVehicleSteps
+                    session.vehiclePauseStartStepCount = null
+                    DebugLog.log(
+                        this,
+                        TAG,
+                        "Vehicle exit detected for ${session.deviceName}; discarded $discardedVehicleSteps vehicle steps, new baseline=${session.initialSteps}",
+                    )
+                }
+                if (!inVehicle && session.vehicleSafetyValveTriggered) {
+                    session.vehicleSafetyValveTriggered = false
+                }
             }
 
             val initialSteps = session.initialSteps ?: totalSteps
@@ -308,6 +350,8 @@ class StepMonitorService : Service(), SensorEventListener {
     }
 
     companion object {
+        private const val VEHICLE_SAFETY_VALVE_STEPS = 60L
+
         const val ACTION_START_MONITORING = "com.example.bluetoothapp.ACTION_START_MONITORING"
         const val ACTION_ACKNOWLEDGE_WITH_ME = "com.example.bluetoothapp.ACTION_ACKNOWLEDGE_WITH_ME"
         const val ACTION_DEVICE_RECONNECTED = "com.example.bluetoothapp.ACTION_DEVICE_RECONNECTED"
