@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Sculpted shield-watch emblem with crisp checkmark cutout -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12.0,2.6 L19.4,5.7 C19.9,5.9 20.2,6.4 20.2,6.9 L20.2,11.8 C20.2,16.5 16.7,20.2 12.0,21.6 C7.3,20.2 3.8,16.5 3.8,11.8 L3.8,6.9 C3.8,6.4 4.1,5.9 4.6,5.7 Z M15.7,9.0 L10.9,13.8 L8.5,11.4 C8.0,10.9 7.3,10.9 6.8,11.4 C6.4,11.8 6.4,12.6 6.8,13.0 L10.1,16.3 C10.6,16.8 11.3,16.8 11.8,16.3 L17.3,10.7 C17.8,10.2 17.8,9.5 17.3,9.0 C16.9,8.6 16.1,8.6 15.7,9.0 Z" />
+</vector>

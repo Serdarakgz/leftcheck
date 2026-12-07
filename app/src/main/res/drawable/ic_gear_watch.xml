@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Bold chunky comic gadget watch bands -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M8.6,1.6 L15.4,1.6 L16.2,4.6 L7.8,4.6 Z M7.8,19.4 L16.2,19.4 L15.4,22.4 L8.6,22.4 Z" />
+
+    <!-- Bold rounded watch bezel, chunky side crown button & inner screen cutout -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M8.0,5.0 L16.0,5.0 C18.0,5.0 19.4,6.4 19.4,8.4 L19.4,9.6 L20.6,9.6 C21.2,9.6 21.6,10.0 21.6,10.6 L21.6,13.4 C21.6,14.0 21.2,14.4 20.6,14.4 L19.4,14.4 L19.4,15.6 C19.4,17.6 18.0,19.0 16.0,19.0 L8.0,19.0 C6.0,19.0 4.6,17.6 4.6,15.6 L4.6,8.4 C4.6,6.4 6.0,5.0 8.0,5.0 Z M8.5,7.6 C7.7,7.6 7.2,8.1 7.2,8.9 L7.2,15.1 C7.2,15.9 7.7,16.4 8.5,16.4 L15.5,16.4 C16.3,16.4 16.8,15.9 16.8,15.1 L16.8,8.9 C16.8,8.1 16.3,7.6 15.5,7.6 Z" />
+
+    <!-- Thick comic watch hands -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M12.0,9.4 L12.0,12.2 L14.4,13.5"
+        android:strokeWidth="2.1"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

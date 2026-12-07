@@ -2,54 +2,48 @@ package com.example.bluetoothapp.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Light ColorScheme — Modern Field Gear / Radar (WCAG AA compliant)
-val LightPrimary = Color(0xFF1B3B5A) // Trench Navy
-val LightOnPrimary = Color(0xFFFFFFFF)
-val LightPrimaryContainer = Color(0xFFD6E4F5)
-val LightOnPrimaryContainer = Color(0xFF091D32)
+// Dark Navy Comic-Gadget Signature Palette (matched to LEFT CHECK wordmark & blue-ray launcher icon)
+val ComicMidnightBackground = Color(0xFF0E1D33) // Deep Inspector Midnight Navy
+val ComicPanelSurface = Color(0xFF162844) // Comic Panel Slate Navy
+val ComicElevatedSlate = Color(0xFF1F3659) // Elevated Gadget Blue-Slate
+val ComicInkOutline = Color(0xFF060B14) // Bold Comic Ink Outline & Hard Offset Shadow
+val ComicInnerBevel = Color(0xFF2D4A75) // Subtle Inner Panel Bevel
 
-val LightSecondary = Color(0xFF8F4E00) // Deep Amber (6.44:1 contrast with white)
-val LightOnSecondary = Color(0xFFFFFFFF)
-val LightSecondaryContainer = Color(0xFFFFDDB3)
-val LightOnSecondaryContainer = Color(0xFF2E1500)
+val ComicGold = Color(0xFFFFC42E) // Wordmark Gold — primary accents, active tabs, selected tiles
+val OnComicGold = Color(0xFF121824) // Deep Ink Black-Navy
+val ComicGoldContainer = Color(0xFF3E3114)
+val OnComicGoldContainer = Color(0xFFFFDF85)
 
-val LightTertiary = Color(0xFF1E6B52) // Field Emerald
-val LightOnTertiary = Color(0xFFFFFFFF)
-val LightTertiaryContainer = Color(0xFFA7F2D3)
-val LightOnTertiaryContainer = Color(0xFF002116)
+val ComicOrange = Color(0xFFFF8A1E) // Wordmark Gradient Orange
+val OnComicOrange = Color(0xFF121824)
+val ComicOrangeContainer = Color(0xFF47270D)
+val OnComicOrangeContainer = Color(0xFFFFCFA3)
 
-val LightBackground = Color(0xFFF6F8FA)
-val LightOnBackground = Color(0xFF161C24)
-val LightSurface = Color(0xFFFFFFFF)
-val LightOnSurface = Color(0xFF161C24)
-val LightSurfaceVariant = Color(0xFFE4E9F0)
-val LightOnSurfaceVariant = Color(0xFF42474E)
+val ComicEmerald = Color(0xFF36D68B) // Gadget Radar Emerald
+val OnComicEmerald = Color(0xFF052415)
+val ComicEmeraldContainer = Color(0xFF113B2A)
+val OnComicEmeraldContainer = Color(0xFFA2F5CC)
 
-val LightError = Color(0xFFBA1A1A)
-val LightOnError = Color(0xFFFFFFFF)
+val ComicCrimson = Color(0xFFE03131) // Wordmark Extrusion Crimson
+val OnComicCrimson = Color(0xFFFFFFFF)
+val ComicCrimsonContainer = Color(0xFF4A1216)
+val OnComicCrimsonContainer = Color(0xFFFFB8B8)
 
-// Dark ColorScheme — Modern Field Gear / Radar (WCAG AA compliant)
-val DarkPrimary = Color(0xFF9CCBFF) // Night Radar Ice Blue
-val DarkOnPrimary = Color(0xFF003257)
-val DarkPrimaryContainer = Color(0xFF0D4977)
-val DarkOnPrimaryContainer = Color(0xFFD1E4FF)
+val ComicPaperWhite = Color(0xFFF3F6FC) // Crisp Comic Paper White
+val ComicSteelBlueGray = Color(0xFFB3C3DC) // Secondary text & unselected dock label
 
-val DarkSecondary = Color(0xFFFFB866) // Warm Radar Amber
-val DarkOnSecondary = Color(0xFF482900)
-val DarkSecondaryContainer = Color(0xFF673D00)
-val DarkOnSecondaryContainer = Color(0xFFFFDDB3)
+// Dedicated Comic UI Accent Tokens
+val ComicTopHighlight = Color(0x26FFFFFF) // 1.dp top inner specular highlight
+val ComicStandbyBadgeSlate = Color(0xFF233C63) // Standby category icon container
+val ComicDockSurface = Color(0xFF0B1626) // Floating bottom dock surface
+val ComicDockInnerRim = Color(0xFF355585) // Floating bottom dock inner rim
+val ComicChecklistInset = Color(0xFF102038) // Recessed car checklist box
+val ComicSunburstRayTint = Color(0xFF8CC4FF) // Drawn at alpha = 0.045f in ComicRayBackground
 
-val DarkTertiary = Color(0xFF6CDBB5) // Night Vision Emerald
-val DarkOnTertiary = Color(0xFF003828)
-val DarkTertiaryContainer = Color(0xFF00513C)
-val DarkOnTertiaryContainer = Color(0xFFA7F2D3)
-
-val DarkBackground = Color(0xFF0F141A)
-val DarkOnBackground = Color(0xFFE2E8F0)
-val DarkSurface = Color(0xFF171E26)
-val DarkOnSurface = Color(0xFFE2E8F0)
-val DarkSurfaceVariant = Color(0xFF232C37)
-val DarkOnSurfaceVariant = Color(0xFFC2C7CF)
-
-val DarkError = Color(0xFFFFB4AB)
-val DarkOnError = Color(0xFF690005)
+// Optional Light fallback scheme tokens
+val LightComicBackground = Color(0xFFE6ECF2)
+val LightComicSurface = Color(0xFFFFFFFF)
+val LightComicSurfaceVariant = Color(0xFFDCE4EE)
+val LightComicPrimary = Color(0xFF163A6B)
+val LightComicOnSurface = Color(0xFF121824)
+val LightComicOnSurfaceVariant = Color(0xFF4F5D73)

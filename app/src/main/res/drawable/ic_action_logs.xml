@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Sculpted diagnostic console frame with >_ prompt cutouts -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M5.6,4.0 L18.4,4.0 C19.8,4.0 21.0,5.2 21.0,6.6 L21.0,17.4 C21.0,18.8 19.8,20.0 18.4,20.0 L5.6,20.0 C4.2,20.0 3.0,18.8 3.0,17.4 L3.0,6.6 C3.0,5.2 4.2,4.0 5.6,4.0 Z M5.2,6.4 L5.2,17.6 L18.8,17.6 L18.8,6.4 Z" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M7.6,9.5 L10.3,12.0 L7.6,14.5 M12.4,14.5 L16.2,14.5"
+        android:strokeWidth="1.9"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -5,22 +5,35 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Solid Trench Navy background -->
+    <!-- Deep Inspector Navy base -->
     <path
-        android:fillColor="#1B3B5A"
+        android:fillColor="#152338"
         android:pathData="M0,0h108v108h-108z" />
 
-    <!-- Subtle inner concentric radar ring (radius 24dp centered at 54,54) -->
+    <!-- Subtle concentric tactical radar / trench rings -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,30 A24,24 0 1,0 54,78 A24,24 0 1,0 54,30 Z"
-        android:strokeWidth="1.5"
-        android:strokeColor="#284E73" />
+        android:pathData="M54,32 A22,22 0 1,0 54,76 A22,22 0 1,0 54,32 Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#223654" />
 
-    <!-- Subtle outer concentric radar ring (radius 34dp centered at 54,54) -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,20 A34,34 0 1,0 54,88 A34,34 0 1,0 54,20 Z"
-        android:strokeWidth="1.5"
-        android:strokeColor="#284E73" />
+        android:pathData="M54,22 A32,32 0 1,0 54,86 A32,32 0 1,0 54,22 Z"
+        android:strokeWidth="1.4"
+        android:strokeColor="#223654" />
+
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,11 A43,43 0 1,0 54,97 A43,43 0 1,0 54,11 Z"
+        android:strokeWidth="1.0"
+        android:strokeColor="#1D2F4A" />
+
+    <!-- Precision cardinal radar calibration ticks -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,15 L54,20 M54,88 L54,93 M15,54 L20,54 M88,54 L93,54"
+        android:strokeWidth="1.3"
+        android:strokeColor="#223654"
+        android:strokeLineCap="round" />
 </vector>

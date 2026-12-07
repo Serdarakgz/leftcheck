@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="28"
+    android:viewportHeight="28">
+
+    <!-- Stylized geometric fedora crown -->
+    <path
+        android:fillColor="#E8EDF5"
+        android:pathData="M9.0,10.0 L10.3,6.2 C10.7,5.2 11.7,5.1 12.6,5.6 C13.1,5.9 13.6,6.1 14.0,6.1 C14.4,6.1 14.9,5.9 15.4,5.6 C16.3,5.1 17.3,5.2 17.7,6.2 L19.0,10.0 Z" />
+
+    <!-- Gadget Gold hatband -->
+    <path
+        android:fillColor="#E6B84C"
+        android:pathData="M8.6,10.4 L19.4,10.4 L19.8,11.5 L8.2,11.5 Z" />
+
+    <!-- Crisp wide fedora brim -->
+    <path
+        android:fillColor="#E8EDF5"
+        android:pathData="M4.2,12.3 C7.0,11.5 21.0,11.5 23.8,12.3 C24.3,12.4 24.3,13.0 23.8,13.1 C20.6,13.8 7.4,13.8 4.2,13.1 C3.7,13.0 3.7,12.4 4.2,12.3 Z" />
+
+    <!-- Inspector badge / radar lens bezel -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M7.2,14.6 L7.2,16.2 C7.2,19.9 10.1,22.6 14.0,23.8 C17.9,22.6 20.8,19.9 20.8,16.2 L20.8,14.6"
+        android:strokeWidth="1.7"
+        android:strokeColor="#E8EDF5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Gadget Gold checkmark sweep -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M10.7,17.5 L13.1,19.9 L17.9,15.1"
+        android:strokeWidth="1.9"
+        android:strokeColor="#E6B84C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Signal Crimson optical sensor dot -->
+    <path
+        android:fillColor="#E05252"
+        android:pathData="M10.2,14.5 m-1.05,0 a1.05,1.05 0 1,0 2.1,0 a1.05,1.05 0 1,0 -2.1,0" />
+</vector>

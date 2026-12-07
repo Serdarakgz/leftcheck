@@ -22,7 +22,10 @@ object NotificationHelper {
     private const val URGENT_CHANNEL_NAME = "Urgent Disconnect Alerts"
 
     private const val SERVICE_CHANNEL_ID = "step_monitor_service"
-    private const val SERVICE_CHANNEL_NAME = "Step Monitor Service"
+    private const val SERVICE_CHANNEL_NAME = "LeftCheck Active Watch"
+
+    private const val COLOR_INSPECTOR_NAVY = 0xFF163A6B.toInt()
+    private const val COLOR_EXTRUSION_CRIMSON = 0xFFC82323.toInt()
 
     const val SERVICE_NOTIFICATION_ID = 1000
 
@@ -37,7 +40,7 @@ object NotificationHelper {
                 SILENT_CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Silent alerts when a monitored Bluetooth device disconnects"
+                description = "Gentle check-ins when protected Bluetooth gear disconnects"
             }
 
             val urgentChannel = NotificationChannel(
@@ -45,7 +48,7 @@ object NotificationHelper {
                 URGENT_CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                description = "Urgent vibrating alerts when a device may have been left behind"
+                description = "Urgent vibrating alerts when protected gear may be left behind"
                 enableVibration(true)
             }
 
@@ -54,7 +57,7 @@ object NotificationHelper {
                 SERVICE_CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Ongoing notification while monitoring steps after a disconnect"
+                description = "Ongoing status while keeping watch after a disconnect"
                 setSound(null, null)
                 enableVibration(false)
                 setShowBadge(false)
@@ -96,10 +99,15 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
+        val bodyText =
+            "Still with you? Tap 'With Me' to confirm, or we'll alert you if you move away."
+
         val notification = NotificationCompat.Builder(context, SILENT_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-            .setContentTitle("Bluetooth Disconnected")
-            .setContentText("$deviceName disconnected")
+            .setColor(COLOR_INSPECTOR_NAVY)
+            .setContentTitle("$deviceName disconnected")
+            .setContentText(bodyText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(bodyText))
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setSilent(true)
@@ -129,8 +137,10 @@ object NotificationHelper {
         val notificationId = notificationIdFor(macAddress)
         val notification = NotificationCompat.Builder(context, URGENT_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-            .setContentTitle("Did you leave $deviceName behind?")
+            .setColor(COLOR_EXTRUSION_CRIMSON)
+            .setContentTitle("Left behind? Check $deviceName")
             .setContentText(contentText)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setDefaults(NotificationCompat.DEFAULT_VIBRATE)
@@ -140,17 +150,14 @@ object NotificationHelper {
         NotificationManagerCompat.from(context).notify(notificationId, notification)
     }
 
-    fun buildServiceNotification(context: Context, monitoredCount: Int): Notification {
+    fun buildServiceNotification(context: Context, activeCount: Int): Notification {
         createNotificationChannel(context)
 
-        val contentText = if (monitoredCount == 1) {
-            "Monitoring steps for 1 disconnected device"
-        } else {
-            "Monitoring steps for $monitoredCount disconnected devices"
-        }
+        val contentText = "Watching $activeCount item(s) after disconnect"
 
         return NotificationCompat.Builder(context, SERVICE_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+            .setColor(COLOR_INSPECTOR_NAVY)
             .setContentTitle("LeftCheck Active")
             .setContentText(contentText)
             .setPriority(NotificationCompat.PRIORITY_LOW)
