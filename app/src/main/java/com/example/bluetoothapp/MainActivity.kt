@@ -17,6 +17,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -51,10 +52,13 @@ import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -84,6 +88,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -195,6 +200,19 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     },
+                    onSaveCustomChecklist = { device, existing, newChecklist ->
+                        coroutineScope.launch {
+                            dao.upsertDevice(
+                                MonitoredDevice(
+                                    macAddress = device.macAddress,
+                                    deviceName = device.name,
+                                    isMonitored = existing?.isMonitored ?: true,
+                                    deviceType = existing?.deviceType ?: "CAR",
+                                    customChecklist = newChecklist,
+                                ),
+                            )
+                        }
+                    },
                 )
             }
         }
@@ -267,12 +285,30 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private const val DEFAULT_CAR_CHECKLIST =
+    "Check wallet, bag, and phone charger before leaving your car."
+private const val MAX_CAR_CHECKLIST_LENGTH = 200
+
 private val DEVICE_TYPE_OPTIONS = listOf(
     "EARBUDS" to "Earbuds",
     "WATCH" to "Watch",
     "CAR" to "Car",
     "OTHER" to "Other",
 )
+
+private fun deviceTypeDisplayLabel(deviceType: String): String {
+    return DEVICE_TYPE_OPTIONS.firstOrNull { it.first == deviceType }?.second ?: "Earbuds"
+}
+
+private fun policySummaryForType(deviceType: String): String {
+    return when (deviceType) {
+        "EARBUDS" -> "Silent check at 20 steps • Urgent alert at 100 steps"
+        "WATCH" -> "Silent check at 25 steps • Urgent alert at 100 steps"
+        "CAR" -> "Exit checklist alert at 10 steps after disconnect"
+        "OTHER" -> "Silent check at 20 steps • Urgent alert at 100 steps"
+        else -> "Silent check at 20 steps • Urgent alert at 100 steps"
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -288,6 +324,7 @@ fun LeftCheckScreen(
     hasAllRequiredPermissions: Boolean = hasBluetoothPermission,
     isIgnoringBatteryOptimizations: Boolean = true,
     onOpenBatterySettingsClick: () -> Unit = {},
+    onSaveCustomChecklist: (PairedDeviceInfo, MonitoredDevice?, String?) -> Unit = { _, _, _ -> },
 ) {
     val activeSessions by MonitoringStateHolder.activeSessions.collectAsState()
     val savedByMac = remember(monitoredDevices) {
@@ -298,9 +335,24 @@ fun LeftCheckScreen(
     }
     var batteryTipDismissed by rememberSaveable { mutableStateOf(false) }
     var showLogsDialog by remember { mutableStateOf(false) }
+    var editingChecklistDevice by remember { mutableStateOf<PairedDeviceInfo?>(null) }
 
     if (showLogsDialog) {
         DebugLogsDialog(onDismiss = { showLogsDialog = false })
+    }
+
+    val checklistTargetDevice = editingChecklistDevice
+    if (checklistTargetDevice != null) {
+        val existingSaved = savedByMac[checklistTargetDevice.macAddress]
+        CarChecklistDialog(
+            deviceName = checklistTargetDevice.name,
+            initialChecklist = existingSaved?.customChecklist,
+            onDismiss = { editingChecklistDevice = null },
+            onSave = { normalizedChecklist ->
+                onSaveCustomChecklist(checklistTargetDevice, existingSaved, normalizedChecklist)
+                editingChecklistDevice = null
+            },
+        )
     }
 
     Scaffold(
@@ -366,12 +418,17 @@ fun LeftCheckScreen(
                     PairedDeviceCard(
                         device = device,
                         isMonitored = savedDevice?.isMonitored ?: false,
+                        isActivelyWatching = activeSessions.containsKey(device.macAddress),
                         selectedType = savedDevice?.deviceType ?: "EARBUDS",
+                        customChecklist = savedDevice?.customChecklist,
                         onToggleMonitored = { isChecked ->
                             onToggleMonitored(device, savedDevice, isChecked)
                         },
                         onSelectDeviceType = { newType ->
                             onSelectDeviceType(device, savedDevice, newType)
+                        },
+                        onEditChecklistClick = {
+                            editingChecklistDevice = device
                         },
                     )
                 }
@@ -535,12 +592,12 @@ private fun RadarPulseBadge(
         val secondWave = (progress + 0.5f) % 1f
         drawCircle(
             color = pulseColor.copy(alpha = (1f - progress) * 0.55f),
-            radius = maxRadius * (0.25f + 0.75f * progress),
+            radius = maxRadius * (0.25f + (0.75f * progress)),
             style = Stroke(width = 2.dp.toPx()),
         )
         drawCircle(
             color = pulseColor.copy(alpha = (1f - secondWave) * 0.55f),
-            radius = maxRadius * (0.25f + 0.75f * secondWave),
+            radius = maxRadius * (0.25f + (0.75f * secondWave)),
             style = Stroke(width = 2.dp.toPx()),
         )
         drawCircle(
@@ -711,11 +768,37 @@ private fun BatteryOptimizationTipCard(
 private fun PairedDeviceCard(
     device: PairedDeviceInfo,
     isMonitored: Boolean,
+    isActivelyWatching: Boolean,
     selectedType: String,
+    customChecklist: String?,
     onToggleMonitored: (Boolean) -> Unit,
     onSelectDeviceType: (String) -> Unit,
+    onEditChecklistClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val badgeContainerColor by animateColorAsState(
+        targetValue = when {
+            isActivelyWatching -> MaterialTheme.colorScheme.secondaryContainer
+            isMonitored -> MaterialTheme.colorScheme.primaryContainer
+            else -> MaterialTheme.colorScheme.surfaceVariant
+        },
+        label = "deviceBadgeContainer",
+    )
+    val badgeIconTint by animateColorAsState(
+        targetValue = when {
+            isActivelyWatching -> MaterialTheme.colorScheme.onSecondaryContainer
+            isMonitored -> MaterialTheme.colorScheme.onPrimaryContainer
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        label = "deviceBadgeTint",
+    )
+
+    val statusSubtitle = when {
+        isActivelyWatching -> "Actively watching steps"
+        isMonitored -> "Armed • ${deviceTypeDisplayLabel(selectedType)}"
+        else -> "Off"
+    }
+
     ElevatedCard(modifier = modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier
@@ -724,48 +807,223 @@ private fun PairedDeviceCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                Surface(
+                    modifier = Modifier.size(44.dp),
+                    shape = CircleShape,
+                    color = badgeContainerColor,
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        DeviceCategoryIcon(
+                            deviceType = selectedType,
+                            tint = badgeIconTint,
+                            modifier = Modifier.size(22.dp),
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(12.dp))
+
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(end = 12.dp),
+                        .padding(end = 10.dp),
                 ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = device.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (isActivelyWatching) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.secondary,
+                                contentColor = MaterialTheme.colorScheme.onSecondary,
+                            ) {
+                                Text(
+                                    text = "WATCHING",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(2.dp))
+
                     Text(
-                        text = device.name,
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = if (isMonitored) "Monitoring enabled" else "Not monitored",
+                        text = statusSubtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (isActivelyWatching) FontWeight.Medium else FontWeight.Normal,
+                        color = if (isActivelyWatching) {
+                            MaterialTheme.colorScheme.secondary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     )
                 }
+
                 Switch(
                     checked = isMonitored,
                     onCheckedChange = onToggleMonitored,
                 )
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            AnimatedVisibility(visible = isMonitored) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                    Spacer(modifier = Modifier.height(10.dp))
 
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                DEVICE_TYPE_OPTIONS.forEach { (typeKey, typeLabel) ->
-                    FilterChip(
-                        selected = selectedType == typeKey,
-                        onClick = { onSelectDeviceType(typeKey) },
-                        label = { Text(text = typeLabel) },
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        DEVICE_TYPE_OPTIONS.forEach { (typeKey, typeLabel) ->
+                            FilterChip(
+                                selected = selectedType == typeKey,
+                                onClick = { onSelectDeviceType(typeKey) },
+                                label = { Text(text = typeLabel) },
+                                leadingIcon = {
+                                    DeviceCategoryIcon(
+                                        deviceType = typeKey,
+                                        tint = LocalContentColor.current,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                },
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = policySummaryForType(selectedType),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+
+                    if (selectedType == "CAR") {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        val activeChecklistText = customChecklist?.takeIf { it.isNotBlank() }
+                            ?: DEFAULT_CAR_CHECKLIST
+
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 12.dp, top = 8.dp, end = 6.dp, bottom = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "Exit Checklist",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = activeChecklistText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(6.dp))
+                                TextButton(onClick = onEditChecklistClick) {
+                                    Text(text = "Edit Checklist")
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun CarChecklistDialog(
+    deviceName: String,
+    initialChecklist: String?,
+    onDismiss: () -> Unit,
+    onSave: (String?) -> Unit,
+) {
+    var checklistInput by rememberSaveable(deviceName, initialChecklist) {
+        mutableStateOf(
+            initialChecklist?.takeIf { it.isNotBlank() } ?: DEFAULT_CAR_CHECKLIST,
+        )
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = "Car Exit Checklist") },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Shown 10 steps after disconnecting from $deviceName.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = checklistInput,
+                    onValueChange = { updated ->
+                        if (updated.length <= MAX_CAR_CHECKLIST_LENGTH) {
+                            checklistInput = updated
+                        }
+                    },
+                    label = { Text(text = "Checklist reminder") },
+                    minLines = 3,
+                    maxLines = 6,
+                    supportingText = {
+                        Text(text = "${checklistInput.length} / $MAX_CAR_CHECKLIST_LENGTH")
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val trimmed = checklistInput.trim()
+                    val valueToPersist = trimmed.takeIf {
+                        it.isNotBlank() && (it != DEFAULT_CAR_CHECKLIST)
+                    }
+                    onSave(valueToPersist)
+                },
+            ) {
+                Text(text = "Save")
+            }
+        },
+        dismissButton = {
+            Row {
+                TextButton(
+                    onClick = { checklistInput = DEFAULT_CAR_CHECKLIST },
+                ) {
+                    Text(text = "Reset Default")
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(text = "Cancel")
+                }
+            }
+        },
+    )
 }
 
 @Composable
@@ -873,7 +1131,8 @@ fun LeftCheckScreenPreview() {
         LeftCheckScreen(
             pairedDevices = listOf(
                 PairedDeviceInfo(macAddress = "AA:BB:CC:DD:EE:01", name = "Nothing Ear"),
-                PairedDeviceInfo(macAddress = "AA:BB:CC:DD:EE:02", name = "Galaxy Watch"),
+                PairedDeviceInfo(macAddress = "AA:BB:CC:DD:EE:02", name = "Subaru Outback Audio"),
+                PairedDeviceInfo(macAddress = "AA:BB:CC:DD:EE:03", name = "Galaxy Watch"),
             ),
             monitoredDevices = listOf(
                 MonitoredDevice(
@@ -881,6 +1140,12 @@ fun LeftCheckScreenPreview() {
                     deviceName = "Nothing Ear",
                     isMonitored = true,
                     deviceType = "EARBUDS",
+                ),
+                MonitoredDevice(
+                    macAddress = "AA:BB:CC:DD:EE:02",
+                    deviceName = "Subaru Outback Audio",
+                    isMonitored = true,
+                    deviceType = "CAR",
                 ),
             ),
             hasBluetoothPermission = true,
@@ -891,6 +1156,7 @@ fun LeftCheckScreenPreview() {
             onOpenBatterySettingsClick = {},
             onToggleMonitored = { _, _, _ -> },
             onSelectDeviceType = { _, _, _ -> },
+            onSaveCustomChecklist = { _, _, _ -> },
         )
     }
 }
