@@ -94,6 +94,7 @@ class StepMonitorService : Service(), SensorEventListener {
             customChecklist = customChecklist,
             startedAtElapsedMs = SystemClock.elapsedRealtime(),
         )
+        syncMonitoringState()
         DebugLog.log(this, TAG, "Monitoring started for $deviceName ($macAddress), type=$deviceType")
 
         updateForegroundNotification()
@@ -116,6 +117,7 @@ class StepMonitorService : Service(), SensorEventListener {
                 )
             }
             sessions.remove(macAddress)
+            syncMonitoringState()
             if (sessions.isEmpty()) {
                 stopSelf()
             } else {
@@ -139,6 +141,7 @@ class StepMonitorService : Service(), SensorEventListener {
     private fun handleDeviceReconnected(intent: Intent) {
         val macAddress = intent.getStringExtra(EXTRA_MAC_ADDRESS) ?: return
         val removed = sessions.remove(macAddress)
+        syncMonitoringState()
         NotificationManagerCompat.from(this).cancel(NotificationHelper.notificationIdFor(macAddress))
 
         if (removed != null) {
@@ -276,6 +279,7 @@ class StepMonitorService : Service(), SensorEventListener {
 
         if (completedMacs.isNotEmpty()) {
             completedMacs.forEach { sessions.remove(it) }
+            syncMonitoringState()
             if (sessions.isEmpty()) {
                 stopSelf()
             } else {
@@ -296,6 +300,7 @@ class StepMonitorService : Service(), SensorEventListener {
             sensorManager?.unregisterListener(this)
             isSensorRegistered = false
         }
+        MonitoringStateHolder.clear()
         DebugLog.log(this, TAG, "StepMonitorService destroyed")
         super.onDestroy()
     }
@@ -341,12 +346,24 @@ class StepMonitorService : Service(), SensorEventListener {
                 sessions.remove(mac)
                 DebugLog.log(this, TAG, "Monitoring session timed out for $mac")
             }
+            syncMonitoringState()
             if (sessions.isEmpty()) {
                 stopSelf()
             } else {
                 updateForegroundNotification()
             }
         }
+    }
+
+    private fun syncMonitoringState() {
+        val snapshot = sessions.mapValues { (macAddress, session) ->
+            ActiveSessionUi(
+                macAddress = macAddress,
+                deviceName = session.deviceName,
+                startedAtElapsedMs = session.startedAtElapsedMs,
+            )
+        }.toMap()
+        MonitoringStateHolder.updateSessions(snapshot)
     }
 
     companion object {
