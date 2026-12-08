@@ -63,8 +63,8 @@ Tested on Samsung Galaxy S23 (`Optimize` battery mode) with `Nothing Ear` (`2C:B
 - [x] **Step 8.0:** Robustness hardening (`ACTIVITY_RECOGNITION` pre-check in `BluetoothDisconnectReceiver`, immediate `startForeground()` contract protection in `StepMonitorService`, dead code cleanup).
 - [x] **Step 8.1:** Persistent circular file logger (`DebugLog.kt`) and in-app `Logs` viewer dialog (`Copy`, `Clear`, `Close`).
 - [x] **Step 8.2:** Google Play Services `ActivityTransition` API integration (`VehicleStateStore.kt`, `ActivityTransitionReceiver.kt`, `ActivityTransitionManager.kt`) to track `DetectedActivity.IN_VEHICLE` enter/exit events.
-- [ ] **Step 8.3(In Progress):** Integrate `VehicleStateStore.isInVehicle` into `StepMonitorService` (pause step accumulation while in transit for non-`CAR` devices, reset step baseline on vehicle exit, and enforce a **60-step safety valve** override).
-- [ ] **Step 9:** UI/UX polish — custom `Car` checklist editor dialog, battery optimization (`Unrestricted`) & permission guidance card, device category icons, live monitoring status indicator, and custom launcher icon.
+- [x] **Step 8.3:** Integrate `VehicleStateStore.isInVehicle` into `StepMonitorService` (pause step accumulation while in transit for non-`CAR` devices, reset step baseline on vehicle exit, and enforce a **60-step safety valve** override).
+- [x] **Step 9:** UI/UX polish — custom `Car` checklist editor dialog, battery optimization (`Unrestricted`) & permission guidance card, device category icons, live monitoring status indicator, and custom launcher icon.
 - [ ] **Step 10:** 2-week daily S23 calibration using `DebugLog` telemetry to finalize step thresholds.
 - [ ] **Step 11:** EN/TR string localization and offline privacy policy documentation.
 - [ ] **Step 12:** Pre-release cleanup (hide debug `Logs` button in release UI, prepare Google Play `health` foreground service declaration).

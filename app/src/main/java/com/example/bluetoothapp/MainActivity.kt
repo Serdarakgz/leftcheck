@@ -46,6 +46,7 @@ import com.example.bluetoothapp.ui.ComicRayBackground
 import com.example.bluetoothapp.ui.DebugLogsDialog
 import com.example.bluetoothapp.ui.FloatingNavIsland
 import com.example.bluetoothapp.ui.HomeTab
+import com.example.bluetoothapp.ui.HowItWorksTab
 import com.example.bluetoothapp.ui.LeftCheckTab
 import com.example.bluetoothapp.ui.theme.BluetoothAppTheme
 import kotlinx.coroutines.launch
@@ -330,6 +331,10 @@ fun LeftCheckScreen(
                             },
                         )
                     }
+
+                    LeftCheckTab.HOW_IT_WORKS -> {
+                        HowItWorksTab()
+                    }
                 }
             }
         }
@@ -418,6 +423,37 @@ fun LeftCheckComicAddDevicePreview() {
             hasAllRequiredPermissions = true,
             isIgnoringBatteryOptimizations = true,
             initialTab = LeftCheckTab.ADD_DEVICE,
+            onRefreshClick = {},
+            onRequestPermissionClick = {},
+            onUpsertDevice = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 800, name = "Comic Gadget How It Works (360dp)")
+@Composable
+fun LeftCheckComicHowItWorksPreview() {
+    BluetoothAppTheme {
+        LeftCheckScreen(
+            pairedDevices = emptyList(),
+            monitoredDevices = listOf(
+                MonitoredDevice(
+                    macAddress = "AA:BB:CC:DD:EE:01",
+                    deviceName = "Nothing Ear (a)",
+                    isMonitored = true,
+                    deviceType = "EARBUDS",
+                ),
+                MonitoredDevice(
+                    macAddress = "AA:BB:CC:DD:EE:02",
+                    deviceName = "Subaru Outback Audio",
+                    isMonitored = true,
+                    deviceType = "CAR",
+                ),
+            ),
+            hasBluetoothPermission = true,
+            hasAllRequiredPermissions = true,
+            isIgnoringBatteryOptimizations = true,
+            initialTab = LeftCheckTab.HOW_IT_WORKS,
             onRefreshClick = {},
             onRequestPermissionClick = {},
             onUpsertDevice = {},
