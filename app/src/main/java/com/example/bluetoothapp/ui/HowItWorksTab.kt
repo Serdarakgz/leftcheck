@@ -28,10 +28,12 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.bluetoothapp.R
+import com.example.bluetoothapp.ui.theme.ComicCrimson
 import com.example.bluetoothapp.ui.theme.ComicElevatedSlate
 import com.example.bluetoothapp.ui.theme.ComicEmerald
 import com.example.bluetoothapp.ui.theme.ComicGold
@@ -42,6 +44,7 @@ import com.example.bluetoothapp.ui.theme.ComicPanelSurface
 import com.example.bluetoothapp.ui.theme.ComicPaperWhite
 import com.example.bluetoothapp.ui.theme.ComicSteelBlueGray
 import com.example.bluetoothapp.ui.theme.OnComicGold
+import com.example.bluetoothapp.ui.theme.OnComicOrange
 
 @Composable
 fun HowItWorksTab(
@@ -96,6 +99,10 @@ fun HowItWorksTab(
 
         item(key = "guide_step_3_profiles") {
             ComicDistanceProfilesCard()
+        }
+
+        item(key = "guide_alert_intensity_levels") {
+            ComicAlertIntensityLevelsCard()
         }
 
         item(key = "guide_step_4") {
@@ -227,6 +234,124 @@ private fun DistanceProfileRow(
                         modifier = Modifier.size(20.dp),
                     )
                 }
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = ComicPaperWhite,
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ComicSteelBlueGray,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ComicAlertIntensityLevelsCard(
+    modifier: Modifier = Modifier,
+) {
+    ComicPanelCard(
+        modifier = modifier.fillMaxWidth(),
+        innerBorderColor = ComicInnerBevel,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+        ) {
+            Text(
+                text = "Alert Intensity Levels (Lv.1 – Lv.3)",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = ComicPaperWhite,
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = "Tap the Lv.1–Lv.3 badge on any protected device card on Home to set its vibration strength:",
+                style = MaterialTheme.typography.bodyMedium,
+                color = ComicSteelBlueGray,
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                IntensityLevelGuideRow(
+                    badgeLabel = "Lv.1",
+                    badgeFill = ComicPanelSurface,
+                    badgeTextColor = ComicPaperWhite,
+                    title = "Lv.1 • Standard",
+                    description = "1 strong vibration pulse on urgent alert — built for normal everyday carry.",
+                )
+                IntensityLevelGuideRow(
+                    badgeLabel = "Lv.2",
+                    badgeFill = ComicOrange,
+                    badgeTextColor = OnComicOrange,
+                    title = "Lv.2 • Moderate",
+                    description = "2 strong vibration pulses on urgent alert — easier to feel through coats or jeans.",
+                )
+                IntensityLevelGuideRow(
+                    badgeLabel = "Lv.3",
+                    badgeFill = ComicCrimson,
+                    badgeTextColor = Color.White,
+                    title = "Lv.3 • Strict",
+                    description = "3 strong vibration pulses + an extra 'Everything with you?' check ~220 m later for extra peace of mind.",
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun IntensityLevelGuideRow(
+    badgeLabel: String,
+    badgeFill: Color,
+    badgeTextColor: Color,
+    title: String,
+    description: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = ComicElevatedSlate,
+        border = BorderStroke(1.dp, ComicInkOutline),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Surface(
+                shape = RoundedCornerShape(9.dp),
+                color = badgeFill,
+                contentColor = badgeTextColor,
+                border = BorderStroke(1.5.dp, ComicInkOutline),
+            ) {
+                Text(
+                    text = badgeLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = badgeTextColor,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                )
             }
 
             Spacer(modifier = Modifier.width(12.dp))

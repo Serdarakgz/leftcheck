@@ -26,6 +26,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -49,6 +50,7 @@ import com.example.bluetoothapp.ui.HomeTab
 import com.example.bluetoothapp.ui.HowItWorksTab
 import com.example.bluetoothapp.ui.LeftCheckTab
 import com.example.bluetoothapp.ui.theme.BluetoothAppTheme
+import java.util.Locale
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -76,6 +78,11 @@ class MainActivity : ComponentActivity() {
                 var isIgnoringBatteryOpt by remember {
                     mutableStateOf(isIgnoringBatteryOptimizations(context))
                 }
+                val alertLevels = remember {
+                    mutableStateMapOf<String, Int>().apply {
+                        putAll(DeviceAlertProfileStore.getAllLevels(context))
+                    }
+                }
                 val coroutineScope = rememberCoroutineScope()
 
                 val refreshDevices = {
@@ -83,6 +90,8 @@ class MainActivity : ComponentActivity() {
                     missingPermissions = buildMissingPermissions(context)
                     isIgnoringBatteryOpt = isIgnoringBatteryOptimizations(context)
                     pairedDevices = PairedDevicesHelper.getPairedDevices(context)
+                    alertLevels.clear()
+                    alertLevels.putAll(DeviceAlertProfileStore.getAllLevels(context))
                     ActivityTransitionManager.registerTransitions(context)
                 }
 
@@ -108,6 +117,8 @@ class MainActivity : ComponentActivity() {
                             missingPermissions = buildMissingPermissions(context)
                             isIgnoringBatteryOpt = isIgnoringBatteryOptimizations(context)
                             pairedDevices = PairedDevicesHelper.getPairedDevices(context)
+                            alertLevels.clear()
+                            alertLevels.putAll(DeviceAlertProfileStore.getAllLevels(context))
                         }
                     }
                     lifecycle.addObserver(observer)
@@ -131,12 +142,27 @@ class MainActivity : ComponentActivity() {
                     pairedDevices = pairedDevices,
                     monitoredDevices = monitoredDevices,
                     activeSessions = activeSessions,
+                    alertLevels = alertLevels,
                     hasBluetoothPermission = hasBluetoothPermission,
                     hasAllRequiredPermissions = hasAllRequiredPermissions,
                     isIgnoringBatteryOptimizations = isIgnoringBatteryOpt,
                     onRefreshClick = refreshDevices,
                     onRequestPermissionClick = requestMissingPermissions,
                     onOpenBatterySettingsClick = { openBatteryOptimizationSettings(context) },
+                    onAlertLevelChange = { mac, level ->
+                        val clamped = level.coerceIn(
+                            DeviceAlertProfileStore.LEVEL_STANDARD,
+                            DeviceAlertProfileStore.LEVEL_STRICT,
+                        )
+                        val normalizedMac = mac.trim().uppercase(Locale.US)
+                        DeviceAlertProfileStore.setLevel(context, normalizedMac, clamped)
+                        alertLevels[normalizedMac] = clamped
+                        NotificationHelper.triggerHardwarePulseVibration(
+                            context = context,
+                            pulseCount = clamped,
+                            ignoreSilentMode = true,
+                        )
+                    },
                     onUpsertDevice = { updatedDevice ->
                         coroutineScope.launch {
                             dao.upsertDevice(updatedDevice)
@@ -228,6 +254,8 @@ fun LeftCheckScreen(
     onUpsertDevice: (MonitoredDevice) -> Unit,
     modifier: Modifier = Modifier,
     activeSessions: Map<String, ActiveSessionUi> = emptyMap(),
+    alertLevels: Map<String, Int> = emptyMap(),
+    onAlertLevelChange: (String, Int) -> Unit = { _, _ -> },
     hasAllRequiredPermissions: Boolean = hasBluetoothPermission,
     isIgnoringBatteryOptimizations: Boolean = true,
     onOpenBatterySettingsClick: () -> Unit = {},
@@ -287,6 +315,8 @@ fun LeftCheckScreen(
                             pairedDevices = pairedDevices,
                             monitoredDevices = monitoredDevices,
                             activeSessions = activeSessions,
+                            alertLevels = alertLevels,
+                            onAlertLevelChange = onAlertLevelChange,
                             hasAllRequiredPermissions = hasAllRequiredPermissions,
                             isIgnoringBatteryOptimizations = isIgnoringBatteryOptimizations,
                             batteryTipDismissed = batteryTipDismissed,
@@ -378,6 +408,10 @@ fun LeftCheckComicHomePreview() {
                     isMonitored = true,
                     deviceType = "CAR",
                 ),
+            ),
+            alertLevels = mapOf(
+                "AA:BB:CC:DD:EE:01" to 2,
+                "AA:BB:CC:DD:EE:02" to 3,
             ),
             hasBluetoothPermission = true,
             hasAllRequiredPermissions = true,

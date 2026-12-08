@@ -28,17 +28,23 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -55,6 +61,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.bluetoothapp.ActiveSessionUi
+import com.example.bluetoothapp.DeviceAlertProfileStore
 import com.example.bluetoothapp.MonitoredDevice
 import com.example.bluetoothapp.PairedDeviceInfo
 import com.example.bluetoothapp.R
@@ -74,6 +81,8 @@ import com.example.bluetoothapp.ui.theme.ComicStandbyBadgeSlate
 import com.example.bluetoothapp.ui.theme.ComicSteelBlueGray
 import com.example.bluetoothapp.ui.theme.OnComicEmerald
 import com.example.bluetoothapp.ui.theme.OnComicGold
+import com.example.bluetoothapp.ui.theme.OnComicOrange
+import java.util.Locale
 
 // Set to false before Google Play release to hide temporary field-testing controls.
 private const val SHOW_DEBUG_CONTROLS = true
@@ -101,9 +110,12 @@ fun HomeTab(
     onSelectCategory: (MonitoredDevice, String) -> Unit,
     onEditCarChecklist: (MonitoredDevice, String) -> Unit,
     modifier: Modifier = Modifier,
+    alertLevels: Map<String, Int> = emptyMap(),
+    onAlertLevelChange: (String, Int) -> Unit = { _, _ -> },
     onOpenLogsClick: () -> Unit = {},
     onRefreshClick: () -> Unit = {},
 ) {
+    var alertProfileDialogMac by remember { mutableStateOf<String?>(null) }
     val pairedByMac = remember(pairedDevices) {
         pairedDevices.associateBy { it.macAddress }
     }
@@ -124,6 +136,25 @@ fun HomeTab(
                     .thenByDescending { it.isConnected }
                     .thenBy { it.displayName.lowercase() },
             )
+    }
+
+    val dialogGearItem = alertProfileDialogMac?.let { targetMac ->
+        protectedGear.firstOrNull { it.monitored.macAddress == targetMac }
+    }
+    if (dialogGearItem != null) {
+        val normalizedMac = dialogGearItem.monitored.macAddress.trim().uppercase(Locale.US)
+        val currentLevel = (alertLevels[normalizedMac] ?: DeviceAlertProfileStore.LEVEL_STANDARD)
+            .coerceIn(DeviceAlertProfileStore.LEVEL_STANDARD, DeviceAlertProfileStore.LEVEL_STRICT)
+
+        DeviceAlertProfileDialog(
+            deviceName = dialogGearItem.displayName,
+            deviceType = dialogGearItem.monitored.deviceType,
+            selectedLevel = currentLevel,
+            onSelectLevel = { level ->
+                onAlertLevelChange(dialogGearItem.monitored.macAddress, level)
+            },
+            onDismiss = { alertProfileDialogMac = null },
+        )
     }
 
     LazyColumn(
@@ -201,8 +232,17 @@ fun HomeTab(
                 items = protectedGear,
                 key = { it.monitored.macAddress },
             ) { item ->
+                val normalizedMac = item.monitored.macAddress.trim().uppercase(Locale.US)
+                val deviceLevel = (alertLevels[normalizedMac] ?: DeviceAlertProfileStore.LEVEL_STANDARD)
+                    .coerceIn(
+                        DeviceAlertProfileStore.LEVEL_STANDARD,
+                        DeviceAlertProfileStore.LEVEL_STRICT,
+                    )
+
                 ProtectedGearComicCard(
                     item = item,
+                    alertLevel = deviceLevel,
+                    onOpenAlertProfile = { alertProfileDialogMac = item.monitored.macAddress },
                     onDisarm = { onDisarmDevice(item.monitored) },
                     onSelectCategory = { newType ->
                         onSelectCategory(item.monitored, newType)
@@ -702,6 +742,8 @@ private fun EmptyProtectedGearComicCard(
 @Composable
 private fun ProtectedGearComicCard(
     item: ProtectedGearItemUi,
+    alertLevel: Int,
+    onOpenAlertProfile: () -> Unit,
     onDisarm: () -> Unit,
     onSelectCategory: (String) -> Unit,
     onEditCarChecklist: () -> Unit,
@@ -728,12 +770,12 @@ private fun ProtectedGearComicCard(
                     isHighlightedGold = true,
                 )
 
-                Spacer(modifier = Modifier.width(13.dp))
+                Spacer(modifier = Modifier.width(12.dp))
 
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .padding(end = 10.dp),
+                        .padding(end = 8.dp),
                 ) {
                     Text(
                         text = item.displayName,
@@ -749,6 +791,13 @@ private fun ProtectedGearComicCard(
                         isConnected = item.isConnected,
                     )
                 }
+
+                ComicLevelBadgeButton(
+                    level = alertLevel,
+                    onClick = onOpenAlertProfile,
+                )
+
+                Spacer(modifier = Modifier.width(8.dp))
 
                 Switch(
                     checked = true,
@@ -940,6 +989,270 @@ private fun ComicCategoryTile(
                 color = contentTint,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ComicLevelBadgeButton(
+    level: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val clamped = level.coerceIn(
+        DeviceAlertProfileStore.LEVEL_STANDARD,
+        DeviceAlertProfileStore.LEVEL_STRICT,
+    )
+    val (fillColor, textColor) = levelBadgeColors(clamped)
+    val corner = 10.dp
+    val shadow = 2.dp
+
+    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+        Surface(
+            onClick = onClick,
+            modifier = modifier
+                .padding(end = shadow, bottom = shadow)
+                .drawBehind {
+                    val offsetPx = shadow.toPx()
+                    val radiusPx = corner.toPx().coerceAtMost(size.minDimension / 2f)
+                    drawRoundRect(
+                        color = ComicInkOutline,
+                        topLeft = Offset(offsetPx, offsetPx),
+                        size = Size(size.width, size.height),
+                        cornerRadius = CornerRadius(radiusPx, radiusPx),
+                    )
+                }
+                .semantics {
+                    contentDescription = "Alert intensity level $clamped"
+                },
+            shape = RoundedCornerShape(corner),
+            color = fillColor,
+            contentColor = textColor,
+            border = BorderStroke(1.5.dp, ComicInkOutline),
+        ) {
+            Box(
+                modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "Lv.$clamped",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = textColor,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+        }
+    }
+}
+
+private fun levelBadgeColors(level: Int): Pair<Color, Color> {
+    return when (level) {
+        DeviceAlertProfileStore.LEVEL_MODERATE -> ComicOrange to OnComicOrange
+        DeviceAlertProfileStore.LEVEL_STRICT -> ComicCrimson to Color.White
+        else -> ComicElevatedSlate to ComicPaperWhite
+    }
+}
+
+private fun baseDistancePhraseForType(deviceType: String): String {
+    return when (deviceType) {
+        "CAR" -> "Exit checklist (~7–8 m)"
+        "WATCH" -> "Gentle check (~20 m) • Urgent alert (~95 m)"
+        else -> "Gentle check (~15 m) • Urgent alert (~90 m)"
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DeviceAlertProfileDialog(
+    deviceName: String,
+    deviceType: String,
+    selectedLevel: Int,
+    onSelectLevel: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val basePhrase = remember(deviceType) { baseDistancePhraseForType(deviceType) }
+
+    BasicAlertDialog(onDismissRequest = onDismiss) {
+        ComicPanelCard(
+            modifier = Modifier.fillMaxWidth(),
+            containerColor = ComicPanelSurface,
+            borderColor = ComicInkOutline,
+            cornerRadius = 20.dp,
+            borderWidth = 2.dp,
+            shadowOffset = 4.dp,
+            innerBorderColor = ComicInnerBevel,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+            ) {
+                Text(
+                    text = "ALERT INTENSITY",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = ComicGold,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "For $deviceName • Tap any level to preview its vibration pulse.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ComicSteelBlueGray,
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    AlertProfileOptionRow(
+                        level = DeviceAlertProfileStore.LEVEL_STANDARD,
+                        title = "Lv.1 • Standard",
+                        description = "$basePhrase • 1 strong vibration pulse. Ideal for everyday use.",
+                        selected = selectedLevel == DeviceAlertProfileStore.LEVEL_STANDARD,
+                        onClick = { onSelectLevel(DeviceAlertProfileStore.LEVEL_STANDARD) },
+                    )
+                    AlertProfileOptionRow(
+                        level = DeviceAlertProfileStore.LEVEL_MODERATE,
+                        title = "Lv.2 • Moderate",
+                        description = "$basePhrase • 2 strong vibration pulses. Great for thick pockets or coats.",
+                        selected = selectedLevel == DeviceAlertProfileStore.LEVEL_MODERATE,
+                        onClick = { onSelectLevel(DeviceAlertProfileStore.LEVEL_MODERATE) },
+                    )
+                    AlertProfileOptionRow(
+                        level = DeviceAlertProfileStore.LEVEL_STRICT,
+                        title = "Lv.3 • Strict",
+                        description = "$basePhrase • 3 strong pulses + extra 'Everything with you?' check ~220 m later.",
+                        selected = selectedLevel == DeviceAlertProfileStore.LEVEL_STRICT,
+                        onClick = { onSelectLevel(DeviceAlertProfileStore.LEVEL_STRICT) },
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ComicActionButton(
+                        onClick = onDismiss,
+                        containerColor = ComicGold,
+                        contentColor = OnComicGold,
+                        cornerRadius = 12.dp,
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 9.dp),
+                    ) {
+                        Text(
+                            text = "Done",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AlertProfileOptionRow(
+    level: Int,
+    title: String,
+    description: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val (badgeFill, badgeText) = levelBadgeColors(level)
+    val rowBackground by animateColorAsState(
+        targetValue = if (selected) ComicElevatedSlate else ComicChecklistInset,
+        animationSpec = tween(durationMillis = 160),
+        label = "alertProfileRowBg",
+    )
+    val rowBorder by animateColorAsState(
+        targetValue = if (selected) ComicGold else ComicInkOutline,
+        animationSpec = tween(durationMillis = 160),
+        label = "alertProfileRowBorder",
+    )
+
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = rowBackground,
+        border = BorderStroke(if (selected) 2.dp else 1.5.dp, rowBorder),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = badgeFill,
+                        contentColor = badgeText,
+                        border = BorderStroke(1.5.dp, ComicInkOutline),
+                    ) {
+                        Text(
+                            text = "Lv.$level",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = badgeText,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(9.dp))
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = if (selected) ComicGold else ComicPaperWhite,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+
+                if (selected) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Surface(
+                        modifier = Modifier.size(22.dp),
+                        shape = CircleShape,
+                        color = ComicGold,
+                        contentColor = OnComicGold,
+                        border = BorderStroke(1.5.dp, ComicInkOutline),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_action_check),
+                                contentDescription = null,
+                                modifier = Modifier.size(13.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodySmall,
+                color = ComicSteelBlueGray,
             )
         }
     }

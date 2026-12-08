@@ -11,7 +11,6 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
-import androidx.core.app.NotificationManagerCompat
 
 class StepMonitorService : Service(), SensorEventListener {
 
@@ -21,10 +20,14 @@ class StepMonitorService : Service(), SensorEventListener {
         val customChecklist: String?,
         val startedAtElapsedMs: Long,
         var initialSteps: Long? = null,
+        var lastFilteredDelta: Long = 0L,
         var tier1Shown: Boolean = false,
         var tier1TriggeredAtSteps: Long? = null,
         var isAcknowledged: Boolean = false,
         var acknowledgedAtSteps: Long? = null,
+        var tier2Sent: Boolean = false,
+        var tier3StepCount: Int = 0,
+        var tier3Sent: Boolean = false,
         var lastLoggedMilestone: Long = -1L,
         var vehiclePauseStartStepCount: Long? = null,
         var vehicleSafetyValveTriggered: Boolean = false,
@@ -87,6 +90,7 @@ class StepMonitorService : Service(), SensorEventListener {
         val deviceType = intent.getStringExtra(EXTRA_DEVICE_TYPE) ?: "EARBUDS"
         val customChecklist = intent.getStringExtra(EXTRA_CUSTOM_CHECKLIST)
         val config = DeviceAlertPolicy.forDeviceType(deviceType)
+        val alertLevel = DeviceAlertProfileStore.getLevel(this, macAddress)
 
         sessions[macAddress] = MonitoringSession(
             deviceName = deviceName,
@@ -95,12 +99,20 @@ class StepMonitorService : Service(), SensorEventListener {
             startedAtElapsedMs = SystemClock.elapsedRealtime(),
         )
         syncMonitoringState()
-        DebugLog.log(this, TAG, "Monitoring started for $deviceName ($macAddress), type=$deviceType")
+        DebugLog.log(
+            this,
+            TAG,
+            "Monitoring started for $deviceName ($macAddress), type=$deviceType, level=$alertLevel",
+        )
 
         updateForegroundNotification()
 
         if (!ensureStepCounterRegistered()) {
-            DebugLog.log(this, TAG, "Step counter sensor unavailable; triggering immediate fallback alert for $deviceName ($macAddress)")
+            DebugLog.log(
+                this,
+                TAG,
+                "Step counter sensor unavailable; triggering immediate fallback alert for $deviceName ($macAddress)",
+            )
             if (config.isSingleTierChecklist) {
                 NotificationHelper.showTier2UrgentNotification(
                     context = this,
@@ -130,19 +142,57 @@ class StepMonitorService : Service(), SensorEventListener {
     }
 
     private fun handleAcknowledgeWithMe(intent: Intent) {
-        val macAddress = intent.getStringExtra(EXTRA_MAC_ADDRESS) ?: return
-        val session = sessions[macAddress] ?: return
+        val macAddress = intent.getStringExtra(EXTRA_MAC_ADDRESS)
+        if (macAddress.isNullOrBlank()) {
+            if (sessions.isEmpty()) stopSelf()
+            return
+        }
+
+        val session = sessions[macAddress]
+        if (session == null) {
+            NotificationHelper.cancelDeviceNotifications(this, macAddress)
+            if (sessions.isEmpty()) {
+                stopSelf()
+            }
+            return
+        }
+
+        if (session.tier2Sent) {
+            NotificationHelper.cancelDeviceNotifications(this, macAddress)
+            sessions.remove(macAddress)
+            syncMonitoringState()
+            DebugLog.log(
+                this,
+                TAG,
+                "'With Me' confirmed after Tier 2 for ${session.deviceName} ($macAddress); ending session",
+            )
+            if (sessions.isEmpty()) {
+                stopSelf()
+            } else {
+                updateForegroundNotification()
+            }
+            return
+        }
 
         session.isAcknowledged = true
         session.acknowledgedAtSteps = lastKnownTotalSteps
-        DebugLog.log(this, TAG, "'With Me' acknowledged for $macAddress at step count=$lastKnownTotalSteps")
+        DebugLog.log(
+            this,
+            TAG,
+            "'With Me' acknowledged for $macAddress at step count=$lastKnownTotalSteps",
+        )
     }
 
     private fun handleDeviceReconnected(intent: Intent) {
-        val macAddress = intent.getStringExtra(EXTRA_MAC_ADDRESS) ?: return
+        val macAddress = intent.getStringExtra(EXTRA_MAC_ADDRESS)
+        if (macAddress.isNullOrBlank()) {
+            if (sessions.isEmpty()) stopSelf()
+            return
+        }
+
         val removed = sessions.remove(macAddress)
         syncMonitoringState()
-        NotificationManagerCompat.from(this).cancel(NotificationHelper.notificationIdFor(macAddress))
+        NotificationHelper.cancelDeviceNotifications(this, macAddress)
 
         if (removed != null) {
             DebugLog.log(this, TAG, "Device reconnected; stopped monitoring $macAddress")
@@ -167,7 +217,11 @@ class StepMonitorService : Service(), SensorEventListener {
         for ((macAddress, session) in sessions) {
             if (session.initialSteps == null) {
                 session.initialSteps = totalSteps
-                DebugLog.log(this, TAG, "Initial baseline steps recorded for ${session.deviceName} ($macAddress): $totalSteps")
+                DebugLog.log(
+                    this,
+                    TAG,
+                    "Initial baseline steps recorded for ${session.deviceName} ($macAddress): $totalSteps",
+                )
             }
             if (session.isAcknowledged && (session.acknowledgedAtSteps == null)) {
                 session.acknowledgedAtSteps = totalSteps
@@ -198,8 +252,18 @@ class StepMonitorService : Service(), SensorEventListener {
                 }
             } else {
                 if (!inVehicle && (session.vehiclePauseStartStepCount != null)) {
-                    val discardedVehicleSteps = (totalSteps - session.vehiclePauseStartStepCount!!).coerceAtLeast(0L)
-                    session.initialSteps = (session.initialSteps ?: totalSteps) + discardedVehicleSteps
+                    val discardedVehicleSteps =
+                        (totalSteps - session.vehiclePauseStartStepCount!!).coerceAtLeast(0L)
+                    session.initialSteps =
+                        (session.initialSteps ?: totalSteps) + discardedVehicleSteps
+                    if (session.tier1TriggeredAtSteps != null) {
+                        session.tier1TriggeredAtSteps =
+                            session.tier1TriggeredAtSteps!! + discardedVehicleSteps
+                    }
+                    if (session.acknowledgedAtSteps != null) {
+                        session.acknowledgedAtSteps =
+                            session.acknowledgedAtSteps!! + discardedVehicleSteps
+                    }
                     session.vehiclePauseStartStepCount = null
                     DebugLog.log(
                         this,
@@ -214,64 +278,115 @@ class StepMonitorService : Service(), SensorEventListener {
 
             val initialSteps = session.initialSteps ?: totalSteps
             val delta = (totalSteps - initialSteps).coerceAtLeast(0L)
+            val filteredStepIncrement =
+                (delta - session.lastFilteredDelta).coerceAtLeast(0L).toInt()
+            session.lastFilteredDelta = delta
 
             val currentMilestone = delta / 10
             if (currentMilestone > session.lastLoggedMilestone && currentMilestone > 0) {
                 session.lastLoggedMilestone = currentMilestone
-                DebugLog.log(this, TAG, "Step delta milestone reached for ${session.deviceName} ($macAddress): ${currentMilestone * 10} steps (total=$totalSteps)")
+                DebugLog.log(
+                    this,
+                    TAG,
+                    "Step delta milestone reached for ${session.deviceName} ($macAddress): ${currentMilestone * 10} steps (total=$totalSteps)",
+                )
             }
 
-            if (session.config.isSingleTierChecklist) {
-                if (delta >= session.config.tier1Steps) {
-                    NotificationHelper.showTier2UrgentNotification(
-                        context = this,
-                        macAddress = macAddress,
-                        deviceName = session.deviceName,
-                        contentText = session.customChecklist
-                            ?: "Check wallet, bag, and phone charger before leaving your car.",
-                    )
-                    DebugLog.log(this, TAG, "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) at delta=$delta steps")
-                    completedMacs.add(macAddress)
+            if (!session.tier2Sent) {
+                if (session.config.isSingleTierChecklist) {
+                    if (delta >= session.config.tier1Steps) {
+                        NotificationHelper.showTier2UrgentNotification(
+                            context = this,
+                            macAddress = macAddress,
+                            deviceName = session.deviceName,
+                            contentText = session.customChecklist
+                                ?: "Check wallet, bag, and phone charger before leaving your car.",
+                        )
+                        DebugLog.log(
+                            this,
+                            TAG,
+                            "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) at delta=$delta steps",
+                        )
+                        onTier2Fired(macAddress, session, completedMacs)
+                    }
+                } else {
+                    if (!session.tier1Shown && (delta >= session.config.tier1Steps)) {
+                        NotificationHelper.showTier1SilentNotification(
+                            context = this,
+                            macAddress = macAddress,
+                            deviceName = session.deviceName,
+                        )
+                        session.tier1Shown = true
+                        session.tier1TriggeredAtSteps = totalSteps
+                        DebugLog.log(
+                            this,
+                            TAG,
+                            "Tier 1 silent alert triggered for ${session.deviceName} ($macAddress) at delta=$delta steps",
+                        )
+                    } else if (session.tier1Shown) {
+                        if (session.isAcknowledged) {
+                            val ackBase = session.acknowledgedAtSteps
+                                ?: session.tier1TriggeredAtSteps
+                                ?: totalSteps
+                            val ackDelta = (totalSteps - ackBase).coerceAtLeast(0L)
+                            if (ackDelta >= session.config.acknowledgedStepOffset) {
+                                NotificationHelper.showTier2UrgentNotification(
+                                    context = this,
+                                    macAddress = macAddress,
+                                    deviceName = session.deviceName,
+                                    contentText = "${session.deviceName} is still disconnected after walking further.",
+                                )
+                                DebugLog.log(
+                                    this,
+                                    TAG,
+                                    "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) after acknowledgement at ackDelta=$ackDelta steps",
+                                )
+                                onTier2Fired(macAddress, session, completedMacs)
+                            }
+                        } else {
+                            val tier1Base = session.tier1TriggeredAtSteps ?: totalSteps
+                            val unackDelta = (totalSteps - tier1Base).coerceAtLeast(0L)
+                            if (unackDelta >= session.config.unacknowledgedStepOffset) {
+                                NotificationHelper.showTier2UrgentNotification(
+                                    context = this,
+                                    macAddress = macAddress,
+                                    deviceName = session.deviceName,
+                                    contentText = "${session.deviceName} is still disconnected. Did you leave it behind?",
+                                )
+                                DebugLog.log(
+                                    this,
+                                    TAG,
+                                    "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) unacknowledged at unackDelta=$unackDelta steps",
+                                )
+                                onTier2Fired(macAddress, session, completedMacs)
+                            }
+                        }
+                    }
                 }
-            } else {
-                if (!session.tier1Shown && (delta >= session.config.tier1Steps)) {
-                    NotificationHelper.showTier1SilentNotification(
-                        context = this,
-                        macAddress = macAddress,
-                        deviceName = session.deviceName,
+            } else if (!session.tier3Sent) {
+                val alertLevel = DeviceAlertProfileStore.getLevel(this, macAddress)
+                if (alertLevel < DeviceAlertProfileStore.LEVEL_STRICT) {
+                    DebugLog.log(
+                        this,
+                        TAG,
+                        "Alert level is $alertLevel (<3) for ${session.deviceName} ($macAddress); ending post-Tier-2 watch",
                     )
-                    session.tier1Shown = true
-                    session.tier1TriggeredAtSteps = totalSteps
-                    DebugLog.log(this, TAG, "Tier 1 silent alert triggered for ${session.deviceName} ($macAddress) at delta=$delta steps")
-                } else if (session.tier1Shown) {
-                    if (session.isAcknowledged) {
-                        val ackBase = session.acknowledgedAtSteps
-                            ?: session.tier1TriggeredAtSteps
-                            ?: totalSteps
-                        val ackDelta = (totalSteps - ackBase).coerceAtLeast(0L)
-                        if (ackDelta >= session.config.acknowledgedStepOffset) {
-                            NotificationHelper.showTier2UrgentNotification(
-                                context = this,
-                                macAddress = macAddress,
-                                deviceName = session.deviceName,
-                                contentText = "${session.deviceName} is still disconnected after walking further.",
-                            )
-                            DebugLog.log(this, TAG, "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) after acknowledgement at ackDelta=$ackDelta steps")
-                            completedMacs.add(macAddress)
-                        }
-                    } else {
-                        val tier1Base = session.tier1TriggeredAtSteps ?: totalSteps
-                        val unackDelta = (totalSteps - tier1Base).coerceAtLeast(0L)
-                        if (unackDelta >= session.config.unacknowledgedStepOffset) {
-                            NotificationHelper.showTier2UrgentNotification(
-                                context = this,
-                                macAddress = macAddress,
-                                deviceName = session.deviceName,
-                                contentText = "${session.deviceName} is still disconnected. Did you leave it behind?",
-                            )
-                            DebugLog.log(this, TAG, "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) unacknowledged at unackDelta=$unackDelta steps")
-                            completedMacs.add(macAddress)
-                        }
+                    completedMacs.add(macAddress)
+                } else {
+                    session.tier3StepCount += filteredStepIncrement
+                    if (session.tier3StepCount >= TIER_3_FINAL_SWEEP_STEPS) {
+                        session.tier3Sent = true
+                        DebugLog.log(
+                            this,
+                            TAG,
+                            "Level 3 final check triggered for ${session.deviceName} ($macAddress) at +${session.tier3StepCount} post-Tier-2 steps",
+                        )
+                        NotificationHelper.showTier3FinalCheckNotification(
+                            context = this,
+                            macAddress = macAddress,
+                            deviceName = session.deviceName,
+                        )
+                        completedMacs.add(macAddress)
                     }
                 }
             }
@@ -285,6 +400,25 @@ class StepMonitorService : Service(), SensorEventListener {
             } else {
                 updateForegroundNotification()
             }
+        }
+    }
+
+    private fun onTier2Fired(
+        macAddress: String,
+        session: MonitoringSession,
+        completedMacs: MutableList<String>,
+    ) {
+        session.tier2Sent = true
+        session.tier3StepCount = 0
+        val alertLevel = DeviceAlertProfileStore.getLevel(this, macAddress)
+        if (alertLevel >= DeviceAlertProfileStore.LEVEL_STRICT) {
+            DebugLog.log(
+                this,
+                TAG,
+                "Level 3 active for ${session.deviceName} ($macAddress); continuing watch for +$TIER_3_FINAL_SWEEP_STEPS-step final check",
+            )
+        } else {
+            completedMacs.add(macAddress)
         }
     }
 
@@ -368,6 +502,7 @@ class StepMonitorService : Service(), SensorEventListener {
 
     companion object {
         private const val VEHICLE_SAFETY_VALVE_STEPS = 60L
+        private const val TIER_3_FINAL_SWEEP_STEPS = 300
 
         const val ACTION_START_MONITORING = "com.example.bluetoothapp.ACTION_START_MONITORING"
         const val ACTION_ACKNOWLEDGE_WITH_ME = "com.example.bluetoothapp.ACTION_ACKNOWLEDGE_WITH_ME"
