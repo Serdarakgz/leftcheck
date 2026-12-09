@@ -1,12 +1,23 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# Project-specific R8 keep rules for LeftCheck.
+# AGP automatically merges all *.keep files in src/main/keepRules/ into R8.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Room database, DAO, and entity.
+# Protects Room.databaseBuilder Class.forName("<Database>_Impl") lookup under AGP 9+ default class repackaging.
+-keep class com.example.bluetoothapp.AppDatabase { *; }
+-keep class com.example.bluetoothapp.AppDatabase_Impl { *; }
+-keep interface com.example.bluetoothapp.MonitoredDeviceDao { *; }
+-keep class com.example.bluetoothapp.MonitoredDevice { *; }
+
+# Manifest-declared BroadcastReceivers and Foreground Service entry points.
+-keep class com.example.bluetoothapp.BluetoothDisconnectReceiver { public <init>(); }
+-keep class com.example.bluetoothapp.BluetoothConnectReceiver { public <init>(); }
+-keep class com.example.bluetoothapp.ActivityTransitionReceiver { public <init>(); }
+-keep class com.example.bluetoothapp.NotificationActionReceiver { public <init>(); }
+-keep class com.example.bluetoothapp.StepMonitorService { public <init>(); }
+
+# Google Play Services Activity Recognition SafeParcelables deserialized from PendingIntent extras.
+-keep class com.google.android.gms.location.ActivityTransition { *; }
+-keep class com.google.android.gms.location.ActivityTransitionEvent { *; }
+-keep class com.google.android.gms.location.ActivityTransitionRequest { *; }
+-keep class com.google.android.gms.location.ActivityTransitionResult { *; }
+-keep class com.google.android.gms.location.DetectedActivity { *; }

@@ -87,7 +87,7 @@ import com.example.bluetoothapp.ui.theme.OnComicOrange
 import java.util.Locale
 
 // Set to false before Google Play release to hide temporary field-testing controls.
-private const val SHOW_DEBUG_CONTROLS = true
+private const val SHOW_DEBUG_CONTROLS = false
 
 private data class ProtectedGearItemUi(
     val monitored: MonitoredDevice,
