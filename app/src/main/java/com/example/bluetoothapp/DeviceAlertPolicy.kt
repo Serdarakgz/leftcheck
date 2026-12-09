@@ -11,8 +11,9 @@ object DeviceAlertPolicy {
 
     fun forDeviceType(deviceType: String): AlertThresholdConfig {
         return when (deviceType) {
+            // CAR checklists fire instantly on disconnect (no step counting).
             "CAR" -> AlertThresholdConfig(
-                tier1Steps = 10,
+                tier1Steps = 0,
                 unacknowledgedStepOffset = 0,
                 acknowledgedStepOffset = 0,
                 isSingleTierChecklist = true,

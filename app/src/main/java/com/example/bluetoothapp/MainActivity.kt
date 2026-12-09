@@ -13,6 +13,7 @@ import android.provider.Settings
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -49,6 +50,7 @@ import com.example.bluetoothapp.ui.FloatingNavIsland
 import com.example.bluetoothapp.ui.HomeTab
 import com.example.bluetoothapp.ui.HowItWorksTab
 import com.example.bluetoothapp.ui.LeftCheckTab
+import com.example.bluetoothapp.ui.RadarTab
 import com.example.bluetoothapp.ui.theme.BluetoothAppTheme
 import java.util.Locale
 import kotlinx.coroutines.launch
@@ -260,14 +262,20 @@ fun LeftCheckScreen(
     isIgnoringBatteryOptimizations: Boolean = true,
     onOpenBatterySettingsClick: () -> Unit = {},
     initialTab: LeftCheckTab = LeftCheckTab.HOME,
+    initialShowAddDevice: Boolean = false,
 ) {
     val armedCount = remember(monitoredDevices) {
         monitoredDevices.count { it.isMonitored }
     }
     var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
+    var showAddDeviceScreen by rememberSaveable { mutableStateOf(initialShowAddDevice) }
     var batteryTipDismissed by rememberSaveable { mutableStateOf(false) }
     var showLogsDialog by remember { mutableStateOf(false) }
     var editingChecklistTarget by remember { mutableStateOf<ChecklistEditTarget?>(null) }
+
+    BackHandler(enabled = showAddDeviceScreen) {
+        showAddDeviceScreen = false
+    }
 
     if (showLogsDialog) {
         DebugLogsDialog(onDismiss = { showLogsDialog = false })
@@ -301,84 +309,108 @@ fun LeftCheckScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             BrandHeader()
 
-            Crossfade(
-                targetState = selectedTab,
-                animationSpec = tween(durationMillis = 200),
-                label = "tabCrossfade",
-                modifier = Modifier
-                    .weight(1f)
-                    .clipToBounds(),
-            ) { tab ->
-                when (tab) {
-                    LeftCheckTab.HOME -> {
-                        HomeTab(
-                            pairedDevices = pairedDevices,
-                            monitoredDevices = monitoredDevices,
-                            activeSessions = activeSessions,
-                            alertLevels = alertLevels,
-                            onAlertLevelChange = onAlertLevelChange,
-                            hasAllRequiredPermissions = hasAllRequiredPermissions,
-                            isIgnoringBatteryOptimizations = isIgnoringBatteryOptimizations,
-                            batteryTipDismissed = batteryTipDismissed,
-                            onDismissBatteryTip = { batteryTipDismissed = true },
-                            onRequestPermissionClick = onRequestPermissionClick,
-                            onOpenBatterySettingsClick = onOpenBatterySettingsClick,
-                            onNavigateToAddDevice = { selectedTab = LeftCheckTab.ADD_DEVICE },
-                            onDisarmDevice = { monitored ->
-                                onUpsertDevice(monitored.copy(isMonitored = false))
-                            },
-                            onSelectCategory = { monitored, newCategory ->
-                                onUpsertDevice(monitored.copy(deviceType = newCategory))
-                            },
-                            onEditCarChecklist = { monitored, displayName ->
-                                editingChecklistTarget = ChecklistEditTarget(
-                                    macAddress = monitored.macAddress,
-                                    displayName = displayName,
-                                )
-                            },
-                            onOpenLogsClick = { showLogsDialog = true },
-                            onRefreshClick = onRefreshClick,
+            if (showAddDeviceScreen) {
+                AddDeviceTab(
+                    pairedDevices = pairedDevices,
+                    monitoredDevices = monitoredDevices,
+                    hasBluetoothPermission = hasBluetoothPermission,
+                    onRefreshClick = onRefreshClick,
+                    onRequestPermissionClick = onRequestPermissionClick,
+                    onBackClick = { showAddDeviceScreen = false },
+                    onToggleDeviceArmed = { device, existing, shouldArm, resolvedCategory ->
+                        onUpsertDevice(
+                            MonitoredDevice(
+                                macAddress = device.macAddress,
+                                deviceName = device.name,
+                                isMonitored = shouldArm,
+                                deviceType = existing?.deviceType ?: resolvedCategory,
+                                customChecklist = existing?.customChecklist,
+                            ),
                         )
-                    }
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .clipToBounds(),
+                )
+            } else {
+                Crossfade(
+                    targetState = selectedTab,
+                    animationSpec = tween(durationMillis = 200),
+                    label = "tabCrossfade",
+                    modifier = Modifier
+                        .weight(1f)
+                        .clipToBounds(),
+                ) { tab ->
+                    when (tab) {
+                        LeftCheckTab.HOME -> {
+                            HomeTab(
+                                pairedDevices = pairedDevices,
+                                monitoredDevices = monitoredDevices,
+                                activeSessions = activeSessions,
+                                alertLevels = alertLevels,
+                                onAlertLevelChange = onAlertLevelChange,
+                                hasAllRequiredPermissions = hasAllRequiredPermissions,
+                                isIgnoringBatteryOptimizations = isIgnoringBatteryOptimizations,
+                                batteryTipDismissed = batteryTipDismissed,
+                                onDismissBatteryTip = { batteryTipDismissed = true },
+                                onRequestPermissionClick = onRequestPermissionClick,
+                                onOpenBatterySettingsClick = onOpenBatterySettingsClick,
+                                onNavigateToAddDevice = {
+                                    onRefreshClick()
+                                    showAddDeviceScreen = true
+                                },
+                                onDisarmDevice = { monitored ->
+                                    onUpsertDevice(monitored.copy(isMonitored = false))
+                                },
+                                onSelectCategory = { monitored, newCategory ->
+                                    onUpsertDevice(monitored.copy(deviceType = newCategory))
+                                },
+                                onEditCarChecklist = { monitored, displayName ->
+                                    editingChecklistTarget = ChecklistEditTarget(
+                                        macAddress = monitored.macAddress,
+                                        displayName = displayName,
+                                    )
+                                },
+                                onOpenLogsClick = { showLogsDialog = true },
+                                onRefreshClick = onRefreshClick,
+                            )
+                        }
 
-                    LeftCheckTab.ADD_DEVICE -> {
-                        AddDeviceTab(
-                            pairedDevices = pairedDevices,
-                            monitoredDevices = monitoredDevices,
-                            hasBluetoothPermission = hasBluetoothPermission,
-                            onRefreshClick = onRefreshClick,
-                            onRequestPermissionClick = onRequestPermissionClick,
-                            onToggleDeviceArmed = { device, existing, shouldArm, resolvedCategory ->
-                                onUpsertDevice(
-                                    MonitoredDevice(
-                                        macAddress = device.macAddress,
-                                        deviceName = device.name,
-                                        isMonitored = shouldArm,
-                                        deviceType = existing?.deviceType ?: resolvedCategory,
-                                        customChecklist = existing?.customChecklist,
-                                    ),
-                                )
-                            },
-                        )
-                    }
+                        LeftCheckTab.RADAR -> {
+                            RadarTab(
+                                pairedDevices = pairedDevices,
+                                monitoredDevices = monitoredDevices,
+                                hasBluetoothPermission = hasBluetoothPermission,
+                                onRefreshClick = onRefreshClick,
+                                onRequestPermissionClick = onRequestPermissionClick,
+                            )
+                        }
 
-                    LeftCheckTab.HOW_IT_WORKS -> {
-                        HowItWorksTab()
+                        LeftCheckTab.HOW_IT_WORKS -> {
+                            HowItWorksTab()
+                        }
                     }
                 }
             }
         }
 
-        FloatingNavIsland(
-            selectedTab = selectedTab,
-            armedCount = armedCount,
-            onSelectTab = { selectedTab = it },
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
+        if (!showAddDeviceScreen) {
+            FloatingNavIsland(
+                selectedTab = selectedTab,
+                armedCount = armedCount,
+                onSelectTab = { nextTab ->
+                    if (nextTab == LeftCheckTab.RADAR) {
+                        onRefreshClick()
+                    }
+                    selectedTab = nextTab
+                },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
     }
 }
 
-@Preview(showBackground = true, name = "Comic Gadget Home")
+@Preview(showBackground = true, widthDp = 360, heightDp = 800, name = "Comic Gadget Home (360dp)")
 @Composable
 fun LeftCheckComicHomePreview() {
     BluetoothAppTheme {
@@ -423,7 +455,54 @@ fun LeftCheckComicHomePreview() {
     }
 }
 
-@Preview(showBackground = true, name = "Comic Gadget Add Device")
+@Preview(showBackground = true, widthDp = 360, heightDp = 800, name = "Comic Gadget Radar (360dp)")
+@Composable
+fun LeftCheckComicRadarPreview() {
+    BluetoothAppTheme {
+        LeftCheckScreen(
+            pairedDevices = listOf(
+                PairedDeviceInfo(
+                    macAddress = "AA:BB:CC:DD:EE:01",
+                    name = "Nothing Ear (a)",
+                    isConnected = true,
+                ),
+                PairedDeviceInfo(
+                    macAddress = "AA:BB:CC:DD:EE:03",
+                    name = "Galaxy Watch 7",
+                    isConnected = false,
+                ),
+                PairedDeviceInfo(
+                    macAddress = "AA:BB:CC:DD:EE:02",
+                    name = "Subaru Outback Audio",
+                    isConnected = true,
+                ),
+            ),
+            monitoredDevices = listOf(
+                MonitoredDevice(
+                    macAddress = "AA:BB:CC:DD:EE:01",
+                    deviceName = "Nothing Ear (a)",
+                    isMonitored = true,
+                    deviceType = "EARBUDS",
+                ),
+                MonitoredDevice(
+                    macAddress = "AA:BB:CC:DD:EE:02",
+                    deviceName = "Subaru Outback Audio",
+                    isMonitored = true,
+                    deviceType = "CAR",
+                ),
+            ),
+            hasBluetoothPermission = true,
+            hasAllRequiredPermissions = true,
+            isIgnoringBatteryOptimizations = true,
+            initialTab = LeftCheckTab.RADAR,
+            onRefreshClick = {},
+            onRequestPermissionClick = {},
+            onUpsertDevice = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, widthDp = 360, heightDp = 800, name = "Comic Gadget Add Device (360dp)")
 @Composable
 fun LeftCheckComicAddDevicePreview() {
     BluetoothAppTheme {
@@ -456,7 +535,7 @@ fun LeftCheckComicAddDevicePreview() {
             hasBluetoothPermission = true,
             hasAllRequiredPermissions = true,
             isIgnoringBatteryOptimizations = true,
-            initialTab = LeftCheckTab.ADD_DEVICE,
+            initialShowAddDevice = true,
             onRefreshClick = {},
             onRequestPermissionClick = {},
             onUpsertDevice = {},

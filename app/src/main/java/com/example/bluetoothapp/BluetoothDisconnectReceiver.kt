@@ -45,6 +45,24 @@ class BluetoothDisconnectReceiver : BroadcastReceiver() {
                     .getDeviceByMac(device.address)
 
                 if (savedDevice?.isMonitored == true) {
+                    if (savedDevice.deviceType == "CAR") {
+                        // Instant exit checklist: no step counting, no ACTIVITY_RECOGNITION, no service.
+                        val checklistText = savedDevice.customChecklist?.takeIf { it.isNotBlank() }
+                            ?: "Check wallet, bag, and phone charger before leaving your car."
+                        NotificationHelper.showTier2UrgentNotification(
+                            context = appContext,
+                            macAddress = device.address,
+                            deviceName = deviceName,
+                            contentText = checklistText,
+                        )
+                        DebugLog.log(
+                            appContext,
+                            TAG,
+                            "CAR device disconnected; firing instant exit checklist for $deviceName (${device.address})",
+                        )
+                        return@launch
+                    }
+
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         val hasActivityRecognition = ContextCompat.checkSelfPermission(
                             appContext,

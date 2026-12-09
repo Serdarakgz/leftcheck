@@ -23,6 +23,17 @@ class ActivityTransitionReceiver : BroadcastReceiver() {
                             TAG,
                             "Entered vehicle transition detected (isInVehicle=true)",
                         )
+                        if (MonitoringStateHolder.activeSessions.value.isNotEmpty()) {
+                            val vehicleIntent = Intent(context, StepMonitorService::class.java).apply {
+                                action = StepMonitorService.ACTION_VEHICLE_ENTERED
+                            }
+                            try {
+                                // Only delivered to an already-running service; never cold-starts it.
+                                context.startService(vehicleIntent)
+                            } catch (_: Exception) {
+                                // Service not running or background start restricted; safe no-op.
+                            }
+                        }
                     }
                     ActivityTransition.ACTIVITY_TRANSITION_EXIT -> {
                         VehicleStateStore.setInVehicle(context, false)

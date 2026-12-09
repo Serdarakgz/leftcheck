@@ -31,6 +31,7 @@ class StepMonitorService : Service(), SensorEventListener {
         var lastLoggedMilestone: Long = -1L,
         var vehiclePauseStartStepCount: Long? = null,
         var vehicleSafetyValveTriggered: Boolean = false,
+        var startedInVehicle: Boolean = false,
     )
 
     private val sessions = mutableMapOf<String, MonitoringSession>()
@@ -68,6 +69,8 @@ class StepMonitorService : Service(), SensorEventListener {
             }
             ACTION_ACKNOWLEDGE_WITH_ME -> handleAcknowledgeWithMe(intent)
             ACTION_DEVICE_RECONNECTED -> handleDeviceReconnected(intent)
+            ACTION_VEHICLE_ENTERED -> handleVehicleEntered()
+            ACTION_CAR_CONNECTED -> handleCarConnected(intent)
             else -> {
                 if (sessions.isEmpty()) {
                     stopSelf()
@@ -97,6 +100,7 @@ class StepMonitorService : Service(), SensorEventListener {
             config = config,
             customChecklist = customChecklist,
             startedAtElapsedMs = SystemClock.elapsedRealtime(),
+            startedInVehicle = VehicleStateStore.isInVehicle(this),
         )
         syncMonitoringState()
         DebugLog.log(
@@ -205,6 +209,73 @@ class StepMonitorService : Service(), SensorEventListener {
         }
     }
 
+    private fun handleVehicleEntered() {
+        if (sessions.isEmpty()) {
+            stopSelf()
+            return
+        }
+
+        val completedMacs = mutableListOf<String>()
+        for ((macAddress, session) in sessions) {
+            if (!session.config.isSingleTierChecklist &&
+                !session.startedInVehicle &&
+                session.tier1Shown &&
+                !session.isAcknowledged &&
+                !session.tier2Sent
+            ) {
+                triggerTier2Escalation(
+                    macAddress = macAddress,
+                    session = session,
+                    contentText = "${session.deviceName} may have been left behind before getting in a vehicle.",
+                    logMessage = "Tier 2 urgent alert escalated via IN_VEHICLE ENTER for ${session.deviceName} ($macAddress)",
+                    allowLevel3FollowUp = false,
+                    completedMacs = completedMacs,
+                )
+            }
+        }
+        finalizeCompletedSessions(completedMacs)
+    }
+
+    private fun handleCarConnected(intent: Intent) {
+        if (sessions.isEmpty()) {
+            stopSelf()
+            return
+        }
+
+        val connectedCarMac = intent.getStringExtra(EXTRA_MAC_ADDRESS)
+        val completedMacs = mutableListOf<String>()
+        for ((macAddress, session) in sessions) {
+            if (!macAddress.equals(connectedCarMac, ignoreCase = true) &&
+                !session.config.isSingleTierChecklist &&
+                session.tier1Shown &&
+                !session.isAcknowledged &&
+                !session.tier2Sent
+            ) {
+                triggerTier2Escalation(
+                    macAddress = macAddress,
+                    session = session,
+                    contentText = "${session.deviceName} is still disconnected as you got in your car. Did you leave it behind?",
+                    logMessage = "Tier 2 urgent alert escalated immediately via saved CAR connect ($connectedCarMac) for ${session.deviceName} ($macAddress)",
+                    allowLevel3FollowUp = false,
+                    completedMacs = completedMacs,
+                )
+            }
+        }
+        finalizeCompletedSessions(completedMacs)
+    }
+
+    private fun finalizeCompletedSessions(completedMacs: List<String>) {
+        if (completedMacs.isNotEmpty()) {
+            completedMacs.forEach { sessions.remove(it) }
+            syncMonitoringState()
+        }
+        if (sessions.isEmpty()) {
+            stopSelf()
+        } else {
+            updateForegroundNotification()
+        }
+    }
+
     override fun onSensorChanged(event: SensorEvent) {
         if ((event.sensor.type != Sensor.TYPE_STEP_COUNTER) || event.values.isEmpty()) return
 
@@ -282,6 +353,11 @@ class StepMonitorService : Service(), SensorEventListener {
                 (delta - session.lastFilteredDelta).coerceAtLeast(0L).toInt()
             session.lastFilteredDelta = delta
 
+            // A real on-foot step outside a vehicle means the session is no longer "started in vehicle".
+            if (!inVehicle && (filteredStepIncrement > 0)) {
+                session.startedInVehicle = false
+            }
+
             val currentMilestone = delta / 10
             if (currentMilestone > session.lastLoggedMilestone && currentMilestone > 0) {
                 session.lastLoggedMilestone = currentMilestone
@@ -295,19 +371,15 @@ class StepMonitorService : Service(), SensorEventListener {
             if (!session.tier2Sent) {
                 if (session.config.isSingleTierChecklist) {
                     if (delta >= session.config.tier1Steps) {
-                        NotificationHelper.showTier2UrgentNotification(
-                            context = this,
+                        triggerTier2Escalation(
                             macAddress = macAddress,
-                            deviceName = session.deviceName,
-                            contentText = session.customChecklist
+                            session = session,
+                            contentText = session.customChecklist?.takeIf { it.isNotBlank() }
                                 ?: "Check wallet, bag, and phone charger before leaving your car.",
+                            logMessage = "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) at delta=$delta steps",
+                            allowLevel3FollowUp = true,
+                            completedMacs = completedMacs,
                         )
-                        DebugLog.log(
-                            this,
-                            TAG,
-                            "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) at delta=$delta steps",
-                        )
-                        onTier2Fired(macAddress, session, completedMacs)
                     }
                 } else {
                     if (!session.tier1Shown && (delta >= session.config.tier1Steps)) {
@@ -330,35 +402,27 @@ class StepMonitorService : Service(), SensorEventListener {
                                 ?: totalSteps
                             val ackDelta = (totalSteps - ackBase).coerceAtLeast(0L)
                             if (ackDelta >= session.config.acknowledgedStepOffset) {
-                                NotificationHelper.showTier2UrgentNotification(
-                                    context = this,
+                                triggerTier2Escalation(
                                     macAddress = macAddress,
-                                    deviceName = session.deviceName,
+                                    session = session,
                                     contentText = "${session.deviceName} is still disconnected after walking further.",
+                                    logMessage = "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) after acknowledgement at ackDelta=$ackDelta steps",
+                                    allowLevel3FollowUp = true,
+                                    completedMacs = completedMacs,
                                 )
-                                DebugLog.log(
-                                    this,
-                                    TAG,
-                                    "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) after acknowledgement at ackDelta=$ackDelta steps",
-                                )
-                                onTier2Fired(macAddress, session, completedMacs)
                             }
                         } else {
                             val tier1Base = session.tier1TriggeredAtSteps ?: totalSteps
                             val unackDelta = (totalSteps - tier1Base).coerceAtLeast(0L)
                             if (unackDelta >= session.config.unacknowledgedStepOffset) {
-                                NotificationHelper.showTier2UrgentNotification(
-                                    context = this,
+                                triggerTier2Escalation(
                                     macAddress = macAddress,
-                                    deviceName = session.deviceName,
+                                    session = session,
                                     contentText = "${session.deviceName} is still disconnected. Did you leave it behind?",
+                                    logMessage = "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) unacknowledged at unackDelta=$unackDelta steps",
+                                    allowLevel3FollowUp = true,
+                                    completedMacs = completedMacs,
                                 )
-                                DebugLog.log(
-                                    this,
-                                    TAG,
-                                    "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) unacknowledged at unackDelta=$unackDelta steps",
-                                )
-                                onTier2Fired(macAddress, session, completedMacs)
                             }
                         }
                     }
@@ -403,15 +467,33 @@ class StepMonitorService : Service(), SensorEventListener {
         }
     }
 
-    private fun onTier2Fired(
+    /**
+     * Single unified Tier 2 escalation path. The first-line guard structurally guarantees
+     * that Tier 2 fires at most ONCE per monitoring session, regardless of trigger source
+     * (walking, IN_VEHICLE ENTER, saved CAR connect, or 60-min timeout).
+     */
+    private fun triggerTier2Escalation(
         macAddress: String,
         session: MonitoringSession,
+        contentText: String,
+        logMessage: String,
+        allowLevel3FollowUp: Boolean,
         completedMacs: MutableList<String>,
     ) {
+        if (session.tier2Sent) return
+
+        NotificationHelper.showTier2UrgentNotification(
+            this,
+            macAddress,
+            session.deviceName,
+            contentText,
+        )
+        DebugLog.log(this, TAG, logMessage)
         session.tier2Sent = true
         session.tier3StepCount = 0
+
         val alertLevel = DeviceAlertProfileStore.getLevel(this, macAddress)
-        if (alertLevel >= DeviceAlertProfileStore.LEVEL_STRICT) {
+        if (allowLevel3FollowUp && (alertLevel >= DeviceAlertProfileStore.LEVEL_STRICT)) {
             DebugLog.log(
                 this,
                 TAG,
@@ -476,10 +558,28 @@ class StepMonitorService : Service(), SensorEventListener {
             .toList()
 
         if (expiredMacs.isNotEmpty()) {
+            val expiredCompletedMacs = mutableListOf<String>()
             expiredMacs.forEach { mac ->
+                val session = sessions[mac] ?: return@forEach
+                if (!session.config.isSingleTierChecklist &&
+                    session.tier1Shown &&
+                    !session.isAcknowledged &&
+                    !session.tier2Sent
+                ) {
+                    // Unanswered Tier 1: one final urgent reminder before the watch ends.
+                    triggerTier2Escalation(
+                        macAddress = mac,
+                        session = session,
+                        contentText = "${session.deviceName} is still disconnected — final reminder before watch ends.",
+                        logMessage = "Tier 2 urgent alert escalated on 60-min timeout for ${session.deviceName} ($mac)",
+                        allowLevel3FollowUp = false,
+                        completedMacs = expiredCompletedMacs,
+                    )
+                }
                 sessions.remove(mac)
                 DebugLog.log(this, TAG, "Monitoring session timed out for $mac")
             }
+            expiredCompletedMacs.forEach { sessions.remove(it) }
             syncMonitoringState()
             if (sessions.isEmpty()) {
                 stopSelf()
@@ -507,6 +607,8 @@ class StepMonitorService : Service(), SensorEventListener {
         const val ACTION_START_MONITORING = "com.example.bluetoothapp.ACTION_START_MONITORING"
         const val ACTION_ACKNOWLEDGE_WITH_ME = "com.example.bluetoothapp.ACTION_ACKNOWLEDGE_WITH_ME"
         const val ACTION_DEVICE_RECONNECTED = "com.example.bluetoothapp.ACTION_DEVICE_RECONNECTED"
+        const val ACTION_VEHICLE_ENTERED = "com.example.bluetoothapp.ACTION_VEHICLE_ENTERED"
+        const val ACTION_CAR_CONNECTED = "com.example.bluetoothapp.ACTION_CAR_CONNECTED"
 
         const val EXTRA_MAC_ADDRESS = "extra_mac_address"
         const val EXTRA_DEVICE_NAME = "extra_device_name"

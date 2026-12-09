@@ -24,6 +24,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,6 +50,7 @@ fun AddDeviceTab(
     onRequestPermissionClick: () -> Unit,
     onToggleDeviceArmed: (PairedDeviceInfo, MonitoredDevice?, Boolean, String) -> Unit,
     modifier: Modifier = Modifier,
+    onBackClick: (() -> Unit)? = null,
 ) {
     val savedByMac = remember(monitoredDevices) {
         monitoredDevices.associateBy { it.macAddress }
@@ -65,28 +68,52 @@ fun AddDeviceTab(
             start = 16.dp,
             top = 12.dp,
             end = 16.dp,
-            bottom = 110.dp,
+            bottom = if (onBackClick != null) 32.dp else 110.dp,
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "add_tab_header") {
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = "Add Device",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = ComicPaperWhite,
-                )
-                Spacer(modifier = Modifier.height(3.dp))
-                Text(
-                    text = "Choose Bluetooth gear to protect automatically.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ComicSteelBlueGray,
-                )
+                if (onBackClick != null) {
+                    ComicActionButton(
+                        onClick = onBackClick,
+                        containerColor = ComicElevatedSlate,
+                        contentColor = ComicPaperWhite,
+                        cornerRadius = 12.dp,
+                        shadowOffset = 2.dp,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 9.dp),
+                        modifier = Modifier.semantics {
+                            contentDescription = "Back to Home"
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_action_back),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                }
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Add Device",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = ComicPaperWhite,
+                    )
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Text(
+                        text = "Choose Bluetooth gear to protect automatically.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = ComicSteelBlueGray,
+                    )
+                }
             }
         }
 

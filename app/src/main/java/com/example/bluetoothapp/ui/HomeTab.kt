@@ -175,11 +175,13 @@ fun HomeTab(
             )
         }
 
-        if (SHOW_DEBUG_CONTROLS) {
-            item(key = "temporary_debug_tools_row") {
-                DebugToolsRow(
+        if (SHOW_DEBUG_CONTROLS || protectedGear.isNotEmpty()) {
+            item(key = "home_quick_action_row") {
+                HomeQuickActionRow(
+                    showDebugControls = SHOW_DEBUG_CONTROLS,
                     onOpenLogsClick = onOpenLogsClick,
                     onRefreshClick = onRefreshClick,
+                    onAddDeviceClick = onNavigateToAddDevice,
                 )
             }
         }
@@ -437,55 +439,84 @@ private fun ComicHeroStatusPanel(
 }
 
 @Composable
-private fun DebugToolsRow(
+private fun HomeQuickActionRow(
+    showDebugControls: Boolean,
     onOpenLogsClick: () -> Unit,
     onRefreshClick: () -> Unit,
+    onAddDeviceClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ComicActionButton(
-            onClick = onOpenLogsClick,
-            containerColor = ComicElevatedSlate,
-            contentColor = ComicPaperWhite,
-            cornerRadius = 50.dp,
-            shadowOffset = 2.dp,
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp),
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_action_logs),
-                contentDescription = null,
-                modifier = Modifier.size(14.dp),
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = "Logs",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.ExtraBold,
-                maxLines = 1,
-                softWrap = false,
-            )
+        if (showDebugControls) {
+            ComicActionButton(
+                onClick = onOpenLogsClick,
+                containerColor = ComicElevatedSlate,
+                contentColor = ComicPaperWhite,
+                cornerRadius = 50.dp,
+                shadowOffset = 2.dp,
+                contentPadding = PaddingValues(horizontal = 11.dp, vertical = 7.dp),
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_action_logs),
+                    contentDescription = null,
+                    modifier = Modifier.size(13.dp),
+                )
+                Spacer(modifier = Modifier.width(5.dp))
+                Text(
+                    text = "Logs",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
+
+            ComicActionButton(
+                onClick = onRefreshClick,
+                containerColor = ComicElevatedSlate,
+                contentColor = ComicGold,
+                cornerRadius = 50.dp,
+                shadowOffset = 2.dp,
+                contentPadding = PaddingValues(horizontal = 11.dp, vertical = 7.dp),
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_action_refresh),
+                    contentDescription = null,
+                    modifier = Modifier.size(13.dp),
+                )
+                Spacer(modifier = Modifier.width(5.dp))
+                Text(
+                    text = "Refresh",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
         }
 
+        Spacer(modifier = Modifier.weight(1f))
+
         ComicActionButton(
-            onClick = onRefreshClick,
-            containerColor = ComicElevatedSlate,
-            contentColor = ComicGold,
+            onClick = onAddDeviceClick,
+            containerColor = ComicGold,
+            contentColor = OnComicGold,
             cornerRadius = 50.dp,
             shadowOffset = 2.dp,
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
         ) {
             Icon(
-                painter = painterResource(id = R.drawable.ic_action_refresh),
+                painter = painterResource(id = R.drawable.ic_nav_add),
                 contentDescription = null,
                 modifier = Modifier.size(14.dp),
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(5.dp))
             Text(
-                text = "Refresh",
+                text = "Add Device",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,
@@ -1058,7 +1089,7 @@ private fun levelBadgeColors(level: Int): Pair<Color, Color> {
 
 private fun baseDistancePhraseForType(deviceType: String): String {
     return when (deviceType) {
-        "CAR" -> "Exit checklist (~7–8 m)"
+        "CAR" -> "Instant exit checklist on disconnect"
         "WATCH" -> "Gentle check (~20 m) • Urgent alert (~95 m)"
         else -> "Gentle check (~15 m) • Urgent alert (~90 m)"
     }
@@ -1126,7 +1157,11 @@ private fun DeviceAlertProfileDialog(
                     AlertProfileOptionRow(
                         level = DeviceAlertProfileStore.LEVEL_STRICT,
                         title = "Lv.3 • Strict",
-                        description = "$basePhrase • 3 strong pulses + extra 'Everything with you?' check ~220 m later.",
+                        description = if (deviceType == "CAR") {
+                            "$basePhrase • 3 strong vibration pulses. Maximum pocket notice."
+                        } else {
+                            "$basePhrase • 3 strong pulses + extra 'Everything with you?' check ~220 m later."
+                        },
                         selected = selectedLevel == DeviceAlertProfileStore.LEVEL_STRICT,
                         onClick = { onSelectLevel(DeviceAlertProfileStore.LEVEL_STRICT) },
                     )

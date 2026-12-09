@@ -60,7 +60,7 @@ fun gearCategoryLabel(deviceType: String): String {
 
 fun protectionModeLabel(deviceType: String): String {
     return when (deviceType) {
-        "CAR" -> "Auto exit checklist when you leave your car"
+        "CAR" -> "Instant exit checklist the moment your car disconnects"
         else -> "Smart separation guard • Gentle check first, urgent alert if left behind"
     }
 }

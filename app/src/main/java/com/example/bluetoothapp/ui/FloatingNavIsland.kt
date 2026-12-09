@@ -47,7 +47,7 @@ import com.example.bluetoothapp.ui.theme.OnComicGold
 
 enum class LeftCheckTab {
     HOME,
-    ADD_DEVICE,
+    RADAR,
     HOW_IT_WORKS,
 }
 
@@ -104,11 +104,11 @@ fun FloatingNavIsland(
                     onClick = { onSelectTab(LeftCheckTab.HOME) },
                 )
                 ComicNavIslandTabPill(
-                    label = "Add Device",
-                    iconRes = R.drawable.ic_nav_add,
-                    selected = selectedTab == LeftCheckTab.ADD_DEVICE,
+                    label = "Radar",
+                    iconRes = R.drawable.ic_nav_radar,
+                    selected = selectedTab == LeftCheckTab.RADAR,
                     badgeCount = null,
-                    onClick = { onSelectTab(LeftCheckTab.ADD_DEVICE) },
+                    onClick = { onSelectTab(LeftCheckTab.RADAR) },
                 )
                 ComicNavIslandTabPill(
                     label = "How It Works",

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Sculpted comic radar disc with concentric ring, sweep beam, and target blip -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12.0,2.6 C17.19,2.6 21.4,6.81 21.4,12.0 C21.4,17.19 17.19,21.4 12.0,21.4 C6.81,21.4 2.6,17.19 2.6,12.0 C2.6,6.81 6.81,2.6 12.0,2.6 Z M12.0,5.2 C8.24,5.2 5.2,8.24 5.2,12.0 C5.2,15.76 8.24,18.8 12.0,18.8 C15.76,18.8 18.8,15.76 18.8,12.0 C18.8,11.6 18.76,11.21 18.69,10.83 L13.68,12.68 C13.38,13.45 12.63,14.0 11.75,14.0 C10.65,14.0 9.75,13.1 9.75,12.0 C9.75,10.9 10.65,10.0 11.75,10.0 C12.16,10.0 12.54,10.12 12.86,10.34 L17.34,5.86 C15.93,5.43 14.02,5.2 12.0,5.2 Z M16.1,7.9 C16.82,7.9 17.4,8.48 17.4,9.2 C17.4,9.92 16.82,10.5 16.1,10.5 C15.38,10.5 14.8,9.92 14.8,9.2 C14.8,8.48 15.38,7.9 16.1,7.9 Z" />
+</vector>

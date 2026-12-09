@@ -109,7 +109,15 @@ fun HowItWorksTab(
             ComicGuideStepCard(
                 stepNumber = "4",
                 title = "Transit & Auto-Reconnect Smarts",
-                body = "False alerts pause automatically while you ride in a bus or train, and watching stops the instant your device reconnects.",
+                body = "False alerts pause while you ride in a bus or train, watching stops the instant your device reconnects, and unanswered checks escalate automatically if you drive away.",
+            )
+        }
+
+        item(key = "guide_step_5_radar") {
+            ComicGuideStepCard(
+                stepNumber = "5",
+                title = "Signal Radar & Audio Ping",
+                body = "Dropped an earbud or watch nearby? Open the Radar tab to track live signal strength and peak direction—or play a safety-confirmed finder tone through connected earbuds to pinpoint them by sound.",
             )
         }
 
@@ -183,8 +191,8 @@ private fun ComicDistanceProfilesCard(
             ) {
                 DistanceProfileRow(
                     iconRes = R.drawable.ic_gear_car,
-                    title = "Car (~7–8 m walking)",
-                    description = "Sends an immediate exit checklist reminder (wallet, bag, charger) right after you step out and walk away.",
+                    title = "Car (Instant on disconnect)",
+                    description = "Sends your exit checklist reminder (wallet, bag, charger) the moment your car Bluetooth disconnects—no walking delay.",
                 )
                 DistanceProfileRow(
                     iconRes = R.drawable.ic_gear_earbuds,
