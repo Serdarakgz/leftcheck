@@ -121,24 +121,14 @@ private const val LOW_MEDIA_VOLUME_PERCENT = 30
 private const val CONNECTION_RECHECK_DELAY_MS = 500L
 
 private fun isBluetoothAudioOutputType(type: Int): Boolean {
-    if ((type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) ||
-        (type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO)
-    ) {
-        return true
-    }
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        if ((type == AudioDeviceInfo.TYPE_BLE_HEADSET) ||
-            (type == AudioDeviceInfo.TYPE_BLE_SPEAKER)
-        ) {
-            return true
-        }
-    }
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        if (type == AudioDeviceInfo.TYPE_BLE_BROADCAST) {
-            return true
-        }
-    }
-    return false
+    return RadarAudioEngine.isBluetoothAudioOutputType(type)
+}
+
+private fun queryLiveBluetoothAudioRoute(
+    context: Context,
+    macAddress: String,
+): Boolean {
+    return RadarAudioEngine.isTargetBluetoothAudioOutputActive(context, macAddress)
 }
 
 private fun queryLiveDeviceConnection(
@@ -155,21 +145,7 @@ private fun queryLiveDeviceConnection(
         ?.isConnected == true
     if (pairedConnected) return true
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-        val routedToTargetAudio = try {
-            audioManager?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-                ?.any { info ->
-                    isBluetoothAudioOutputType(info.type) &&
-                        info.address.equals(macAddress, ignoreCase = true)
-                } == true
-        } catch (_: Exception) {
-            false
-        }
-        if (routedToTargetAudio) return true
-    }
-
-    return false
+    return queryLiveBluetoothAudioRoute(context, macAddress)
 }
 
 private fun resolveLiveTargetConnected(
@@ -833,10 +809,20 @@ private fun ActiveRadarTrackerView(
             ),
         )
     }
+    var liveIsAudioRouteReady by remember(target.macAddress) {
+        mutableStateOf(
+            queryLiveBluetoothAudioRoute(
+                context = context,
+                macAddress = target.macAddress,
+            ),
+        )
+    }
 
     val latestTarget by rememberUpdatedState(target)
     val latestOnRefreshParentDevices by rememberUpdatedState(onRefreshParentDevices)
+    val supportsAudioPing = target.category == "EARBUDS"
     val isTargetConnected = liveIsConnected
+    val isTargetAudioRouteReady = supportsAudioPing && liveIsAudioRouteReady
 
     fun refreshMediaVolumeState() {
         mediaVolumePercent = audioEngine.getMediaVolumePercent(context)
@@ -883,12 +869,19 @@ private fun ActiveRadarTrackerView(
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
 
         fun applyConnectionUpdate(connected: Boolean) {
-            if (!connected && (isRinging || audioEngine.isPinging.value)) {
+            val audioRouteActive = queryLiveBluetoothAudioRoute(
+                context = context,
+                macAddress = target.macAddress,
+            )
+            if ((!connected || !audioRouteActive) && (isRinging || audioEngine.isPinging.value)) {
                 isRinging = false
-                audioEngine.stopAudioPing()
+                audioEngine.stopRinging()
             }
-            if (connected) {
+            if (audioRouteActive) {
                 showDisconnectedRingNotice = false
+            }
+            if (liveIsAudioRouteReady != audioRouteActive) {
+                liveIsAudioRouteReady = audioRouteActive
             }
             if (liveIsConnected != connected) {
                 liveIsConnected = connected
@@ -966,7 +959,7 @@ private fun ActiveRadarTrackerView(
                         if (isForTarget && (profileState == BluetoothProfile.STATE_DISCONNECTED)) {
                             if (isRinging || audioEngine.isPinging.value) {
                                 isRinging = false
-                                audioEngine.stopAudioPing()
+                                audioEngine.stopRinging()
                             }
                         }
                         val btManager =
@@ -1060,7 +1053,7 @@ private fun ActiveRadarTrackerView(
                 }
                 if (targetAudioRemoved && (isRinging || audioEngine.isPinging.value)) {
                     isRinging = false
-                    audioEngine.stopAudioPing()
+                    audioEngine.stopRinging()
                 }
 
                 val connectedNow = resolveLiveTargetConnected(
@@ -1131,13 +1124,18 @@ private fun ActiveRadarTrackerView(
             macAddress = target.macAddress,
             fallbackConnected = target.isConnected,
         )
-        if (!verified && (isRinging || audioEngine.isPinging.value)) {
+        val audioRouteActive = queryLiveBluetoothAudioRoute(
+            context = context,
+            macAddress = target.macAddress,
+        )
+        if ((!verified || !audioRouteActive) && (isRinging || audioEngine.isPinging.value)) {
             isRinging = false
-            audioEngine.stopAudioPing()
+            audioEngine.stopRinging()
         }
-        if (verified) {
+        if (audioRouteActive) {
             showDisconnectedRingNotice = false
         }
+        liveIsAudioRouteReady = audioRouteActive
         liveIsConnected = verified
         if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
             radarEngine.updateConnectionState(context, verified)
@@ -1151,6 +1149,10 @@ private fun ActiveRadarTrackerView(
                 Lifecycle.Event.ON_START -> {
                     hasScanPermission = SignalRadarEngine.hasBluetoothScanPermission(context)
                     refreshMediaVolumeState()
+                    liveIsAudioRouteReady = queryLiveBluetoothAudioRoute(
+                        context = context,
+                        macAddress = latestTarget.macAddress,
+                    )
                     if (pausedByBackground) {
                         pausedByBackground = false
                         val t = latestTarget
@@ -1171,6 +1173,10 @@ private fun ActiveRadarTrackerView(
 
                 Lifecycle.Event.ON_RESUME -> {
                     refreshMediaVolumeState()
+                    liveIsAudioRouteReady = queryLiveBluetoothAudioRoute(
+                        context = context,
+                        macAddress = latestTarget.macAddress,
+                    )
                 }
 
                 Lifecycle.Event.ON_STOP -> {
@@ -1194,26 +1200,35 @@ private fun ActiveRadarTrackerView(
         }
     }
 
-    LaunchedEffect(isTargetConnected) {
-        if (isTargetConnected) {
+    LaunchedEffect(isTargetAudioRouteReady) {
+        if (isTargetAudioRouteReady) {
             showDisconnectedRingNotice = false
         } else if (isRinging || engineIsPinging) {
             isRinging = false
-            audioEngine.stopAudioPing()
+            audioEngine.stopRinging()
         }
     }
 
-    if (showSafetyDialog) {
+    if (supportsAudioPing && showSafetyDialog) {
         AudioPingSafetyDialog(
             deviceName = target.name,
             onDismiss = { showSafetyDialog = false },
             onConfirmStartRing = {
                 showSafetyDialog = false
-                isRinging = true
+                val audioReadyNow = queryLiveBluetoothAudioRoute(
+                    context = context,
+                    macAddress = target.macAddress,
+                )
+                liveIsAudioRouteReady = audioReadyNow
+                if (!audioReadyNow) {
+                    showDisconnectedRingNotice = true
+                    return@AudioPingSafetyDialog
+                }
                 refreshMediaVolumeState()
-                audioEngine.startAudioPing(context) {
+                audioEngine.startRinging(context, target.macAddress) {
                     isRinging = false
                 }
+                isRinging = audioEngine.isPinging.value
             },
         )
     }
@@ -1414,64 +1429,73 @@ private fun ActiveRadarTrackerView(
             }
         }
 
-        item(key = "active_radar_ring_controls") {
-            EarbudRingControlSection(
-                isTargetConnected = isTargetConnected,
-                isRinging = isRinging,
-                mediaVolumePercent = mediaVolumePercent,
-                onRingButtonClick = {
-                    if (isRinging) {
-                        isRinging = false
-                        audioEngine.stopAudioPing()
-                    } else if (isTargetConnected) {
-                        showDisconnectedRingNotice = false
-                        showSafetyDialog = true
-                    } else {
-                        showDisconnectedRingNotice = true
-                    }
-                },
-            )
-        }
-
-        if (isMediaVolLow && (isTargetConnected || isRinging)) {
-            item(key = "low_media_volume_warning") {
-                ComicPanelCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    containerColor = ComicOrangeContainer,
-                    borderColor = ComicOrange,
-                ) {
-                    Text(
-                        text = if (mediaVolumePercent <= 0) {
-                            stringResource(R.string.radar_low_volume_zero)
+        if (supportsAudioPing) {
+            item(key = "active_radar_ring_controls") {
+                EarbudRingControlSection(
+                    isTargetConnected = isTargetAudioRouteReady,
+                    isRinging = isRinging,
+                    mediaVolumePercent = mediaVolumePercent,
+                    onRingButtonClick = {
+                        if (isRinging) {
+                            isRinging = false
+                            audioEngine.stopRinging()
                         } else {
-                            stringResource(R.string.radar_low_volume_percent, mediaVolumePercent)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        fontWeight = FontWeight.Bold,
-                        color = ComicPaperWhite,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 11.dp),
-                    )
+                            val audioReadyNow = queryLiveBluetoothAudioRoute(
+                                context = context,
+                                macAddress = target.macAddress,
+                            )
+                            liveIsAudioRouteReady = audioReadyNow
+                            if (audioReadyNow) {
+                                showDisconnectedRingNotice = false
+                                showSafetyDialog = true
+                            } else {
+                                showDisconnectedRingNotice = true
+                            }
+                        }
+                    },
+                )
+            }
+
+            if (isMediaVolLow && (isTargetAudioRouteReady || isRinging)) {
+                item(key = "low_media_volume_warning") {
+                    ComicPanelCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = ComicOrangeContainer,
+                        borderColor = ComicOrange,
+                    ) {
+                        Text(
+                            text = if (mediaVolumePercent <= 0) {
+                                stringResource(R.string.radar_low_volume_zero)
+                            } else {
+                                stringResource(R.string.radar_low_volume_percent, mediaVolumePercent)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Bold,
+                            color = ComicPaperWhite,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 11.dp),
+                        )
+                    }
                 }
             }
-        }
 
-        if (showDisconnectedRingNotice && !isTargetConnected) {
-            item(key = "disconnected_ring_tip") {
-                ComicPanelCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    containerColor = ComicChecklistInset,
-                    borderColor = ComicGold,
-                ) {
-                    Text(
-                        text = stringResource(R.string.radar_disconnected_ring_tip, target.name),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = ComicPaperWhite,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 11.dp),
-                    )
+            if (showDisconnectedRingNotice && !isTargetAudioRouteReady) {
+                item(key = "disconnected_ring_tip") {
+                    ComicPanelCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = ComicChecklistInset,
+                        borderColor = ComicGold,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.radar_disconnected_ring_tip, target.name),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = ComicPaperWhite,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 11.dp),
+                        )
+                    }
                 }
             }
         }

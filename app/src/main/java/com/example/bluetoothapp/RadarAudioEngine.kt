@@ -2,10 +2,15 @@ package com.example.bluetoothapp
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.media.AudioRouting
 import android.media.MediaPlayer
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import java.io.File
 import java.io.FileOutputStream
@@ -32,6 +37,7 @@ import kotlinx.coroutines.withContext
 class RadarAudioEngine {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val playerLock = Any()
     private val sessionCounter = AtomicLong(0L)
 
@@ -46,9 +52,12 @@ class RadarAudioEngine {
     private var activeAudioManager: AudioManager? = null
     private var activeFocusRequestOreo: AudioFocusRequest? = null
     private var activeLegacyFocusListener: AudioManager.OnAudioFocusChangeListener? = null
+    private var activeAudioDeviceCallback: AudioDeviceCallback? = null
+    private var activeRoutingListener: AudioRouting.OnRoutingChangedListener? = null
 
-    fun startAudioPing(
+    fun startRinging(
         context: Context,
+        targetMacAddress: String,
         onAutoStop: () -> Unit = {},
     ) {
         val appContext = context.applicationContext
@@ -56,6 +65,20 @@ class RadarAudioEngine {
 
         // Cleanly stop & release any previous playback before starting a fresh session.
         stopInternal(reason = "restart", logIfWasActive = true)
+
+        val preflightAudioManager =
+            appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+        if (!isTargetBluetoothAudioOutputActive(appContext, targetMacAddress)) {
+            DebugLog.log(
+                appContext,
+                TAG,
+                "AudioPing aborted: target=$targetMacAddress is not an active Bluetooth audio output " +
+                    "outputs=${describeOutputDevices(preflightAudioManager)}",
+            )
+            _isPinging.value = false
+            onAutoStop()
+            return
+        }
 
         val sessionId = sessionCounter.incrementAndGet()
         _isPinging.value = true
@@ -65,6 +88,21 @@ class RadarAudioEngine {
             var localAudioManager: AudioManager? = null
             var localFocusRequestOreo: AudioFocusRequest? = null
             var localLegacyListener: AudioManager.OnAudioFocusChangeListener? = null
+            var localDeviceCallback: AudioDeviceCallback? = null
+            var localRoutingListener: AudioRouting.OnRoutingChangedListener? = null
+
+            fun abortForRouteLoss(reason: String) {
+                if (sessionCounter.get() != sessionId) return
+                DebugLog.log(
+                    appContext,
+                    TAG,
+                    "AudioPing auto-aborted ($reason) for target=$targetMacAddress",
+                )
+                stopInternal(reason = reason, logIfWasActive = true)
+                scope.launch(Dispatchers.Main) {
+                    onAutoStop()
+                }
+            }
 
             try {
                 val wavFile = withContext(Dispatchers.IO) {
@@ -78,6 +116,12 @@ class RadarAudioEngine {
                 val audioManager =
                     appContext.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
                 localAudioManager = audioManager
+
+                // Re-verify target Bluetooth audio output right before starting playback.
+                if (!isTargetBluetoothAudioOutputActive(appContext, targetMacAddress)) {
+                    abortForRouteLoss("target_audio_route_unavailable_before_start")
+                    return@launch
+                }
 
                 val mediaAttrs = AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_MEDIA)
@@ -108,11 +152,89 @@ class RadarAudioEngine {
                     AudioManager.AUDIOFOCUS_REQUEST_FAILED
                 }
 
+                var initialSnapshotSeen = false
+                val deviceCallback = object : AudioDeviceCallback() {
+                    override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
+                        if (sessionCounter.get() != sessionId) return
+                        if (!initialSnapshotSeen) {
+                            initialSnapshotSeen = true
+                            if (!isTargetBluetoothAudioOutputActive(appContext, targetMacAddress)) {
+                                abortForRouteLoss("target_bt_output_missing_on_callback_init")
+                            }
+                            return
+                        }
+                        if (!isTargetBluetoothAudioOutputActive(appContext, targetMacAddress)) {
+                            abortForRouteLoss("target_bt_output_lost_on_route_change")
+                            return
+                        }
+                        val currentRouted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            synchronized(playerLock) {
+                                try {
+                                    activePlayer?.routedDevice
+                                } catch (_: Exception) {
+                                    null
+                                }
+                            }
+                        } else {
+                            null
+                        }
+                        if (isUnsafeRoutedDevice(currentRouted, targetMacAddress)) {
+                            abortForRouteLoss(
+                                "audio_routed_away_type_${currentRouted?.type}",
+                            )
+                        }
+                    }
+
+                    override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {
+                        if (sessionCounter.get() != sessionId) return
+                        val targetRemoved = removedDevices.any { info ->
+                            isBluetoothAudioOutputType(info.type) &&
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                    info.address.isBlank() ||
+                                        info.address.equals(targetMacAddress, ignoreCase = true)
+                                } else {
+                                    true
+                                }
+                        }
+                        if (targetRemoved ||
+                            !isTargetBluetoothAudioOutputActive(appContext, targetMacAddress)
+                        ) {
+                            abortForRouteLoss("target_bt_audio_disconnected")
+                        }
+                    }
+                }
+                localDeviceCallback = deviceCallback
+                try {
+                    audioManager?.registerAudioDeviceCallback(deviceCallback, mainHandler)
+                } catch (_: Exception) {
+                }
+
                 // Do NOT call setPreferredDevice — let Android's native media router route
-                // USAGE_MEDIA directly to the active Bluetooth earbuds just like Spotify/YouTube.
+                // USAGE_MEDIA directly to the active Bluetooth earbuds just like Spotify/YouTube,
+                // while AudioDeviceCallback + OnRoutingChangedListener enforce strict target-only output.
                 val player = MediaPlayer()
                 localPlayer = player
                 player.setAudioAttributes(mediaAttrs)
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    val routingListener = AudioRouting.OnRoutingChangedListener { routing ->
+                        if (sessionCounter.get() != sessionId) return@OnRoutingChangedListener
+                        val routed = try {
+                            routing?.routedDevice
+                        } catch (_: Exception) {
+                            null
+                        }
+                        if (isUnsafeRoutedDevice(routed, targetMacAddress)) {
+                            abortForRouteLoss("routed_to_non_target_type_${routed?.type}")
+                        }
+                    }
+                    localRoutingListener = routingListener
+                    try {
+                        player.addOnRoutingChangedListener(routingListener, mainHandler)
+                    } catch (_: Exception) {
+                    }
+                }
+
                 player.setOnErrorListener { _, what, extra ->
                     DebugLog.log(
                         appContext,
@@ -120,7 +242,7 @@ class RadarAudioEngine {
                         "MediaPlayer error: what=$what extra=$extra (sessionId=$sessionId)",
                     )
                     if (sessionCounter.get() == sessionId) {
-                        stopAudioPing()
+                        stopRinging()
                         scope.launch(Dispatchers.Main) {
                             onAutoStop()
                         }
@@ -131,10 +253,11 @@ class RadarAudioEngine {
                 player.setDataSource(wavFile.absolutePath)
                 player.prepare()
                 player.setVolume(INITIAL_VOLUME, INITIAL_VOLUME)
-                player.start()
 
                 synchronized(playerLock) {
                     if (!isActive || (sessionCounter.get() != sessionId)) {
+                        unregisterAudioDeviceCallbackSafely(localAudioManager, localDeviceCallback)
+                        removeRoutingListenerSafely(player, localRoutingListener)
                         releasePlayerSafely(player)
                         abandonFocusSafely(
                             audioManager = localAudioManager,
@@ -147,6 +270,29 @@ class RadarAudioEngine {
                     activeAudioManager = localAudioManager
                     activeFocusRequestOreo = localFocusRequestOreo
                     activeLegacyFocusListener = localLegacyListener
+                    activeAudioDeviceCallback = localDeviceCallback
+                    activeRoutingListener = localRoutingListener
+                }
+
+                if (!isTargetBluetoothAudioOutputActive(appContext, targetMacAddress)) {
+                    abortForRouteLoss("target_bt_output_lost_before_play")
+                    return@launch
+                }
+
+                player.start()
+
+                val initialRouted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    try {
+                        player.routedDevice
+                    } catch (_: Exception) {
+                        null
+                    }
+                } else {
+                    null
+                }
+                if (isUnsafeRoutedDevice(initialRouted, targetMacAddress)) {
+                    abortForRouteLoss("initial_route_non_target_type_${initialRouted?.type}")
+                    return@launch
                 }
 
                 val musicVol = audioManager?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: -1
@@ -154,9 +300,9 @@ class RadarAudioEngine {
                 DebugLog.log(
                     appContext,
                     TAG,
-                    "AudioPing started: wavBytes=${wavFile.length()} isPlaying=${player.isPlaying} " +
-                        "focus=$focusResult streamMusic=$musicVol/$musicMax " +
-                        "outputs=${describeOutputDevices(audioManager)}",
+                    "AudioPing started for target=$targetMacAddress: wavBytes=${wavFile.length()} " +
+                        "isPlaying=${player.isPlaying} focus=$focusResult " +
+                        "streamMusic=$musicVol/$musicMax outputs=${describeOutputDevices(audioManager)}",
                 )
 
                 val startedElapsedMs = SystemClock.elapsedRealtime()
@@ -165,6 +311,10 @@ class RadarAudioEngine {
                 for (step in 1..RAMP_STEPS) {
                     delay(RAMP_STEP_MS)
                     if (!isActive || (sessionCounter.get() != sessionId)) {
+                        return@launch
+                    }
+                    if (!isTargetBluetoothAudioOutputActive(appContext, targetMacAddress)) {
+                        abortForRouteLoss("target_bt_output_lost_during_ramp")
                         return@launch
                     }
                     val fraction = step.toFloat() / RAMP_STEPS.toFloat()
@@ -206,11 +356,15 @@ class RadarAudioEngine {
                 )
                 var shouldReleaseLocal = false
                 synchronized(playerLock) {
-                    if (activePlayer == null && localPlayer != null) {
+                    if ((activePlayer == null) &&
+                        ((localPlayer != null) || (localDeviceCallback != null))
+                    ) {
                         shouldReleaseLocal = true
                     }
                 }
                 if (shouldReleaseLocal) {
+                    unregisterAudioDeviceCallbackSafely(localAudioManager, localDeviceCallback)
+                    removeRoutingListenerSafely(localPlayer, localRoutingListener)
                     releasePlayerSafely(localPlayer)
                     abandonFocusSafely(
                         audioManager = localAudioManager,
@@ -228,7 +382,7 @@ class RadarAudioEngine {
         }
     }
 
-    fun stopAudioPing() {
+    fun stopRinging() {
         stopInternal(reason = "user_or_lifecycle_stop", logIfWasActive = true)
     }
 
@@ -276,17 +430,23 @@ class RadarAudioEngine {
         val audioManagerToRelease: AudioManager?
         val focusOreoToRelease: AudioFocusRequest?
         val legacyFocusToRelease: AudioManager.OnAudioFocusChangeListener?
+        val deviceCallbackToUnregister: AudioDeviceCallback?
+        val routingListenerToRemove: AudioRouting.OnRoutingChangedListener?
 
         synchronized(playerLock) {
             playerToRelease = activePlayer
             audioManagerToRelease = activeAudioManager
             focusOreoToRelease = activeFocusRequestOreo
             legacyFocusToRelease = activeLegacyFocusListener
+            deviceCallbackToUnregister = activeAudioDeviceCallback
+            routingListenerToRemove = activeRoutingListener
 
             activePlayer = null
             activeAudioManager = null
             activeFocusRequestOreo = null
             activeLegacyFocusListener = null
+            activeAudioDeviceCallback = null
+            activeRoutingListener = null
         }
 
         val wasPlayingBeforeStop = try {
@@ -295,6 +455,8 @@ class RadarAudioEngine {
             false
         }
 
+        unregisterAudioDeviceCallbackSafely(audioManagerToRelease, deviceCallbackToUnregister)
+        removeRoutingListenerSafely(playerToRelease, routingListenerToRemove)
         releasePlayerSafely(playerToRelease)
         abandonFocusSafely(
             audioManager = audioManagerToRelease,
@@ -503,13 +665,101 @@ class RadarAudioEngine {
             }
         }
 
+        fun isBluetoothAudioOutputType(type: Int): Boolean {
+            if ((type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) ||
+                (type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO)
+            ) {
+                return true
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if ((type == AudioDeviceInfo.TYPE_BLE_HEADSET) ||
+                    (type == AudioDeviceInfo.TYPE_BLE_SPEAKER)
+                ) {
+                    return true
+                }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                if (type == AudioDeviceInfo.TYPE_BLE_BROADCAST) {
+                    return true
+                }
+            }
+            return false
+        }
+
+        fun isTargetBluetoothAudioOutputActive(
+            context: Context,
+            targetMacAddress: String,
+        ): Boolean {
+            if (targetMacAddress.isBlank()) return false
+            val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                ?: return false
+            return try {
+                audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { info ->
+                    isBluetoothAudioOutputType(info.type) &&
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            info.address.equals(targetMacAddress, ignoreCase = true)
+                        } else {
+                            false
+                        }
+                }
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        private fun isUnsafeRoutedDevice(
+            routed: AudioDeviceInfo?,
+            targetMacAddress: String,
+        ): Boolean {
+            if (routed == null) return false
+            if (routed.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) return true
+            if (!isBluetoothAudioOutputType(routed.type)) return true
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val addr = routed.address
+                if (addr.isNotBlank() && !addr.equals(targetMacAddress, ignoreCase = true)) {
+                    return true
+                }
+            }
+            return false
+        }
+
         private fun describeOutputDevices(audioManager: AudioManager?): String {
             if (audioManager == null) return "[]"
             return try {
                 audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-                    .joinToString(prefix = "[", postfix = "]") { "type=${it.type}(${it.productName})" }
+                    .joinToString(prefix = "[", postfix = "]") { info ->
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                            "type=${info.type}(${info.productName},${info.address})"
+                        } else {
+                            "type=${info.type}(${info.productName})"
+                        }
+                    }
             } catch (_: Exception) {
                 "[]"
+            }
+        }
+
+        private fun unregisterAudioDeviceCallbackSafely(
+            audioManager: AudioManager?,
+            callback: AudioDeviceCallback?,
+        ) {
+            if ((audioManager == null) || (callback == null)) return
+            try {
+                audioManager.unregisterAudioDeviceCallback(callback)
+            } catch (_: Exception) {
+            }
+        }
+
+        private fun removeRoutingListenerSafely(
+            player: MediaPlayer?,
+            listener: AudioRouting.OnRoutingChangedListener?,
+        ) {
+            if ((player == null) || (listener == null)) return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                try {
+                    player.removeOnRoutingChangedListener(listener)
+                } catch (_: Exception) {
+                }
             }
         }
 

@@ -166,6 +166,12 @@ class MainActivity : ComponentActivity() {
                         )
                     },
                     onUpsertDevice = { updatedDevice ->
+                        if (!updatedDevice.isMonitored) {
+                            StepMonitorService.cancelDeviceWatch(
+                                this@MainActivity,
+                                updatedDevice.macAddress,
+                            )
+                        }
                         coroutineScope.launch {
                             dao.upsertDevice(updatedDevice)
                         }

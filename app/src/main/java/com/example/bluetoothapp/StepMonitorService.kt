@@ -1,6 +1,7 @@
 package com.example.bluetoothapp
 
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -69,6 +70,7 @@ class StepMonitorService : Service(), SensorEventListener {
             }
             ACTION_ACKNOWLEDGE_WITH_ME -> handleAcknowledgeWithMe(intent)
             ACTION_DEVICE_RECONNECTED -> handleDeviceReconnected(intent)
+            ACTION_CANCEL_DEVICE -> handleCancelDevice(intent)
             ACTION_VEHICLE_ENTERED -> handleVehicleEntered()
             ACTION_CAR_CONNECTED -> handleCarConnected(intent)
             else -> {
@@ -201,6 +203,29 @@ class StepMonitorService : Service(), SensorEventListener {
 
         if (removed != null) {
             DebugLog.log(this, TAG, "Device reconnected; stopped monitoring $macAddress")
+        }
+
+        if (sessions.isEmpty()) {
+            stopSelf()
+        } else {
+            updateForegroundNotification()
+        }
+    }
+
+    private fun handleCancelDevice(intent: Intent) {
+        val macAddress = intent.getStringExtra(EXTRA_MAC_ADDRESS)
+        if (macAddress.isNullOrBlank()) {
+            if (sessions.isEmpty()) stopSelf()
+            return
+        }
+
+        val matchingKeys = sessions.keys.filter { it.equals(macAddress, ignoreCase = true) }
+        matchingKeys.forEach { sessions.remove(it) }
+        syncMonitoringState()
+        NotificationHelper.cancelDeviceNotifications(this, macAddress)
+
+        if (matchingKeys.isNotEmpty()) {
+            DebugLog.log(this, TAG, "Device disarmed; cancelled monitoring for $macAddress")
         }
 
         if (sessions.isEmpty()) {
@@ -623,6 +648,7 @@ class StepMonitorService : Service(), SensorEventListener {
         const val ACTION_START_MONITORING = "com.example.bluetoothapp.ACTION_START_MONITORING"
         const val ACTION_ACKNOWLEDGE_WITH_ME = "com.example.bluetoothapp.ACTION_ACKNOWLEDGE_WITH_ME"
         const val ACTION_DEVICE_RECONNECTED = "com.example.bluetoothapp.ACTION_DEVICE_RECONNECTED"
+        const val ACTION_CANCEL_DEVICE = "com.example.bluetoothapp.ACTION_CANCEL_DEVICE"
         const val ACTION_VEHICLE_ENTERED = "com.example.bluetoothapp.ACTION_VEHICLE_ENTERED"
         const val ACTION_CAR_CONNECTED = "com.example.bluetoothapp.ACTION_CAR_CONNECTED"
 
@@ -634,5 +660,23 @@ class StepMonitorService : Service(), SensorEventListener {
         const val TIMEOUT_MS = 60 * 60 * 1000L
         private const val TIMEOUT_CHECK_INTERVAL_MS = 60_000L
         private const val TAG = "StepMonitorService"
+
+        fun cancelDeviceWatch(context: Context, macAddress: String) {
+            NotificationHelper.cancelDeviceNotifications(context, macAddress)
+            val hasActiveSession = MonitoringStateHolder.activeSessions.value.keys.any {
+                it.equals(macAddress, ignoreCase = true)
+            }
+            if (!hasActiveSession) return
+
+            val cancelIntent = Intent(context, StepMonitorService::class.java).apply {
+                action = ACTION_CANCEL_DEVICE
+                putExtra(EXTRA_MAC_ADDRESS, macAddress)
+            }
+            try {
+                context.startService(cancelIntent)
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to cancel active watch for $macAddress", e)
+            }
+        }
     }
 }
