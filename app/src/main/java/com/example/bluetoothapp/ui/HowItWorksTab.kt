@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.bluetoothapp.R
@@ -67,14 +68,14 @@ fun HowItWorksTab(
                     .padding(horizontal = 2.dp),
             ) {
                 Text(
-                    text = "How It Works",
+                    text = stringResource(R.string.how_it_works_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.ExtraBold,
                     color = ComicPaperWhite,
                 )
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
-                    text = "Simple, offline protection that alerts you before you leave your gear behind.",
+                    text = stringResource(R.string.how_it_works_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = ComicSteelBlueGray,
                 )
@@ -84,16 +85,16 @@ fun HowItWorksTab(
         item(key = "guide_step_1") {
             ComicGuideStepCard(
                 stepNumber = "1",
-                title = "Silent Disconnect Watch",
-                body = "The moment your earbuds, watch, or car Bluetooth disconnects, LeftCheck quietly starts watching—no annoying alarm right at your desk.",
+                title = stringResource(R.string.guide_step_1_title),
+                body = stringResource(R.string.guide_step_1_body),
             )
         }
 
         item(key = "guide_step_2") {
             ComicGuideStepCard(
                 stepNumber = "2",
-                title = "Walking Check • Zero GPS",
-                body = "Without using GPS or internet, LeftCheck senses whether you actually walk away after disconnecting rather than just setting an item down.",
+                title = stringResource(R.string.guide_step_2_title),
+                body = stringResource(R.string.guide_step_2_body),
             )
         }
 
@@ -108,16 +109,16 @@ fun HowItWorksTab(
         item(key = "guide_step_4") {
             ComicGuideStepCard(
                 stepNumber = "4",
-                title = "Transit & Auto-Reconnect Smarts",
-                body = "False alerts pause while you ride in a bus or train, watching stops the instant your device reconnects, and unanswered checks escalate automatically if you drive away.",
+                title = stringResource(R.string.guide_step_4_title),
+                body = stringResource(R.string.guide_step_4_body),
             )
         }
 
         item(key = "guide_step_5_radar") {
             ComicGuideStepCard(
                 stepNumber = "5",
-                title = "Signal Radar & Audio Ping",
-                body = "Dropped an earbud or watch nearby? Open the Radar tab to track live signal strength and peak direction—or play a safety-confirmed finder tone through connected earbuds to pinpoint them by sound.",
+                title = stringResource(R.string.guide_step_5_title),
+                body = stringResource(R.string.guide_step_5_body),
             )
         }
 
@@ -172,13 +173,13 @@ private fun ComicDistanceProfilesCard(
         ) {
             ComicStepHeaderRow(
                 stepNumber = "3",
-                title = "Tailored Distance Alerts",
+                title = stringResource(R.string.guide_step_3_title),
             )
 
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = "Each gear type uses a walking distance tuned to real life:",
+                text = stringResource(R.string.guide_step_3_intro),
                 style = MaterialTheme.typography.bodyMedium,
                 color = ComicSteelBlueGray,
             )
@@ -191,18 +192,18 @@ private fun ComicDistanceProfilesCard(
             ) {
                 DistanceProfileRow(
                     iconRes = R.drawable.ic_gear_car,
-                    title = "Car (Instant on disconnect)",
-                    description = "Sends your exit checklist reminder (wallet, bag, charger) the moment your car Bluetooth disconnects—no walking delay.",
+                    title = stringResource(R.string.guide_profile_car_title),
+                    description = stringResource(R.string.guide_profile_car_desc),
                 )
                 DistanceProfileRow(
                     iconRes = R.drawable.ic_gear_earbuds,
-                    title = "Earbuds & Gear (~15 m / ~90 m)",
-                    description = "Sends a gentle silent check with a 'With Me' button at ~15 m, followed by an urgent vibrating alert if you keep walking to ~90 m.",
+                    title = stringResource(R.string.guide_profile_earbuds_title),
+                    description = stringResource(R.string.guide_profile_earbuds_desc),
                 )
                 DistanceProfileRow(
                     iconRes = R.drawable.ic_gear_watch,
-                    title = "Smartwatch (~20 m / ~95 m)",
-                    description = "Gives wider indoor tolerance so leaving your watch on a charger in another room won't trigger false alerts.",
+                    title = stringResource(R.string.guide_profile_watch_title),
+                    description = stringResource(R.string.guide_profile_watch_desc),
                 )
             }
         }
@@ -278,7 +279,7 @@ private fun ComicAlertIntensityLevelsCard(
                 .padding(16.dp),
         ) {
             Text(
-                text = "Alert Intensity Levels (Lv.1 – Lv.3)",
+                text = stringResource(R.string.guide_intensity_card_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.ExtraBold,
                 color = ComicPaperWhite,
@@ -287,7 +288,7 @@ private fun ComicAlertIntensityLevelsCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Tap the Lv.1–Lv.3 badge on any protected device card on Home to set its vibration strength:",
+                text = stringResource(R.string.guide_intensity_card_intro),
                 style = MaterialTheme.typography.bodyMedium,
                 color = ComicSteelBlueGray,
             )
@@ -299,25 +300,25 @@ private fun ComicAlertIntensityLevelsCard(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 IntensityLevelGuideRow(
-                    badgeLabel = "Lv.1",
+                    badgeLabel = stringResource(R.string.alert_level_badge_short, 1),
                     badgeFill = ComicPanelSurface,
                     badgeTextColor = ComicPaperWhite,
-                    title = "Lv.1 • Standard",
-                    description = "1 strong vibration pulse on urgent alert — built for normal everyday carry.",
+                    title = stringResource(R.string.alert_level_1_title),
+                    description = stringResource(R.string.guide_intensity_lv1_desc),
                 )
                 IntensityLevelGuideRow(
-                    badgeLabel = "Lv.2",
+                    badgeLabel = stringResource(R.string.alert_level_badge_short, 2),
                     badgeFill = ComicOrange,
                     badgeTextColor = OnComicOrange,
-                    title = "Lv.2 • Moderate",
-                    description = "2 strong vibration pulses on urgent alert — easier to feel through coats or jeans.",
+                    title = stringResource(R.string.alert_level_2_title),
+                    description = stringResource(R.string.guide_intensity_lv2_desc),
                 )
                 IntensityLevelGuideRow(
-                    badgeLabel = "Lv.3",
+                    badgeLabel = stringResource(R.string.alert_level_badge_short, 3),
                     badgeFill = ComicCrimson,
                     badgeTextColor = Color.White,
-                    title = "Lv.3 • Strict",
-                    description = "3 strong vibration pulses + an extra 'Everything with you?' check ~220 m later for extra peace of mind.",
+                    title = stringResource(R.string.alert_level_3_title),
+                    description = stringResource(R.string.guide_intensity_lv3_desc),
                 )
             }
         }
@@ -401,21 +402,21 @@ private fun ComicPrivacyBatterySummaryCard(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 ComicBadgePill(
-                    text = "100% Offline",
+                    text = stringResource(R.string.guide_pill_offline),
                     containerColor = ComicElevatedSlate,
                     contentColor = ComicPaperWhite,
                     leadingDotColor = ComicEmerald,
                     contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp),
                 )
                 ComicBadgePill(
-                    text = "No GPS",
+                    text = stringResource(R.string.guide_pill_no_gps),
                     containerColor = ComicElevatedSlate,
                     contentColor = ComicPaperWhite,
                     leadingDotColor = ComicGold,
                     contentPadding = PaddingValues(horizontal = 9.dp, vertical = 4.dp),
                 )
                 ComicBadgePill(
-                    text = "Low Battery",
+                    text = stringResource(R.string.guide_pill_low_battery),
                     containerColor = ComicElevatedSlate,
                     contentColor = ComicPaperWhite,
                     leadingDotColor = ComicOrange,
@@ -439,7 +440,7 @@ private fun ComicPrivacyBatterySummaryCard(
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "LeftCheck stays completely idle until a protected Bluetooth device disconnects, keeping battery use minimal and all data on your phone.",
+                    text = stringResource(R.string.guide_privacy_summary_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = ComicPaperWhite,
                     modifier = Modifier.weight(1f),

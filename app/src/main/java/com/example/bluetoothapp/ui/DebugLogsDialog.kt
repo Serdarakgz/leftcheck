@@ -31,10 +31,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.bluetoothapp.DebugLog
+import com.example.bluetoothapp.R
 import com.example.bluetoothapp.ui.theme.ComicChecklistInset
 import com.example.bluetoothapp.ui.theme.ComicGold
 import com.example.bluetoothapp.ui.theme.ComicInkOutline
@@ -50,6 +52,7 @@ fun DebugLogsDialog(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val clipboardLabel = stringResource(R.string.debug_logs_clipboard_label)
     var logText by remember { mutableStateOf(DebugLog.readAll(context)) }
 
     BasicAlertDialog(onDismissRequest = onDismiss) {
@@ -68,7 +71,7 @@ fun DebugLogsDialog(
                     .padding(20.dp),
             ) {
                 Text(
-                    text = "GADGET DIAGNOSTICS LOG",
+                    text = stringResource(R.string.debug_logs_dialog_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = ComicGold,
@@ -105,12 +108,12 @@ fun DebugLogsDialog(
                             onClick = {
                                 val clipboard =
                                     context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                val clip = ClipData.newPlainText("LeftCheck Diagnostics", logText)
+                                val clip = ClipData.newPlainText(clipboardLabel, logText)
                                 clipboard.setPrimaryClip(clip)
                             },
                         ) {
                             Text(
-                                text = "Copy",
+                                text = stringResource(R.string.action_copy),
                                 color = ComicPaperWhite,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -122,7 +125,7 @@ fun DebugLogsDialog(
                             },
                         ) {
                             Text(
-                                text = "Clear",
+                                text = stringResource(R.string.action_clear),
                                 color = ComicSteelBlueGray,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -137,7 +140,7 @@ fun DebugLogsDialog(
                         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 9.dp),
                     ) {
                         Text(
-                            text = "Close",
+                            text = stringResource(R.string.action_close),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.ExtraBold,
                         )

@@ -24,14 +24,11 @@ object NotificationHelper {
     private const val TAG = "NotificationHelper"
 
     private const val SILENT_CHANNEL_ID = "disconnect_silent_alerts"
-    private const val SILENT_CHANNEL_NAME = "Silent Disconnect Alerts"
 
     private const val LEGACY_URGENT_CHANNEL_ID = "disconnect_urgent_alerts"
     private const val URGENT_CHANNEL_ID = "disconnect_urgent_alerts_v2"
-    private const val URGENT_CHANNEL_NAME = "Urgent Disconnect Alerts"
 
     private const val SERVICE_CHANNEL_ID = "step_monitor_service"
-    private const val SERVICE_CHANNEL_NAME = "LeftCheck Active Watch"
 
     private const val COLOR_INSPECTOR_NAVY = 0xFF163A6B.toInt()
     private const val COLOR_EXTRUSION_CRIMSON = 0xFFC82323.toInt()
@@ -71,27 +68,27 @@ object NotificationHelper {
 
             val silentChannel = NotificationChannel(
                 SILENT_CHANNEL_ID,
-                SILENT_CHANNEL_NAME,
+                context.getString(R.string.notif_channel_silent_name),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Gentle check-ins when protected Bluetooth gear disconnects"
+                description = context.getString(R.string.notif_channel_silent_desc)
             }
 
             val urgentChannel = NotificationChannel(
                 URGENT_CHANNEL_ID,
-                URGENT_CHANNEL_NAME,
+                context.getString(R.string.notif_channel_urgent_name),
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                description = "Urgent alerts when protected gear may be left behind"
+                description = context.getString(R.string.notif_channel_urgent_desc)
                 enableVibration(false)
             }
 
             val serviceChannel = NotificationChannel(
                 SERVICE_CHANNEL_ID,
-                SERVICE_CHANNEL_NAME,
+                context.getString(R.string.notif_channel_service_name),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Ongoing status while keeping watch after a disconnect"
+                description = context.getString(R.string.notif_channel_service_desc)
                 setSound(null, null)
                 enableVibration(false)
                 setShowBadge(false)
@@ -189,13 +186,13 @@ object NotificationHelper {
         val contentPendingIntent = buildContentPendingIntent(context, notificationId)
         val withMePendingIntent = buildWithMePendingIntent(context, notificationId, macAddress)
 
-        val bodyText =
-            "Still with you? Tap 'With Me' to confirm, or we'll alert you if you move away."
+        val bodyText = context.getString(R.string.notif_tier1_body)
+        val withMeLabel = context.getString(R.string.notif_action_with_me)
 
         val notification = NotificationCompat.Builder(context, SILENT_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
             .setColor(COLOR_INSPECTOR_NAVY)
-            .setContentTitle("$deviceName disconnected")
+            .setContentTitle(context.getString(R.string.notif_tier1_title, deviceName))
             .setContentText(bodyText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(bodyText))
             .setContentIntent(contentPendingIntent)
@@ -203,7 +200,7 @@ object NotificationHelper {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setSilent(true)
             .setAutoCancel(true)
-            .addAction(0, "With Me", withMePendingIntent)
+            .addAction(0, withMeLabel, withMePendingIntent)
             .build()
 
         NotificationManagerCompat.from(context).notify(notificationId, notification)
@@ -228,11 +225,12 @@ object NotificationHelper {
         val notificationId = notificationIdFor(macAddress)
         val contentPendingIntent = buildContentPendingIntent(context, notificationId)
         val withMePendingIntent = buildWithMePendingIntent(context, notificationId, macAddress)
+        val withMeLabel = context.getString(R.string.notif_action_with_me)
 
         val notification = NotificationCompat.Builder(context, URGENT_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
             .setColor(COLOR_EXTRUSION_CRIMSON)
-            .setContentTitle("Left behind? Check $deviceName")
+            .setContentTitle(context.getString(R.string.notif_tier2_title, deviceName))
             .setContentText(contentText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(contentText))
             .setContentIntent(contentPendingIntent)
@@ -241,7 +239,7 @@ object NotificationHelper {
             .setDefaults(NotificationCompat.DEFAULT_SOUND)
             .setVibrate(LongArray(0))
             .setAutoCancel(true)
-            .addAction(0, "With Me", withMePendingIntent)
+            .addAction(0, withMeLabel, withMePendingIntent)
             .build()
 
         NotificationManagerCompat.from(context).notify(notificationId, notification)
@@ -268,12 +266,13 @@ object NotificationHelper {
         val notificationId = tier3NotificationIdFor(macAddress)
         val contentPendingIntent = buildContentPendingIntent(context, notificationId)
         val withMePendingIntent = buildWithMePendingIntent(context, notificationId, macAddress)
-        val bodyText = "Final check for $deviceName — make sure nothing was left behind."
+        val bodyText = context.getString(R.string.notif_tier3_body, deviceName)
+        val withMeLabel = context.getString(R.string.notif_action_with_me)
 
         val notification = NotificationCompat.Builder(context, URGENT_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
             .setColor(COLOR_EXTRUSION_CRIMSON)
-            .setContentTitle("Everything with you?")
+            .setContentTitle(context.getString(R.string.notif_tier3_title))
             .setContentText(bodyText)
             .setStyle(NotificationCompat.BigTextStyle().bigText(bodyText))
             .setContentIntent(contentPendingIntent)
@@ -282,7 +281,7 @@ object NotificationHelper {
             .setDefaults(NotificationCompat.DEFAULT_SOUND)
             .setVibrate(LongArray(0))
             .setAutoCancel(true)
-            .addAction(0, "With Me", withMePendingIntent)
+            .addAction(0, withMeLabel, withMePendingIntent)
             .build()
 
         NotificationManagerCompat.from(context).notify(notificationId, notification)
@@ -292,12 +291,12 @@ object NotificationHelper {
     fun buildServiceNotification(context: Context, activeCount: Int): Notification {
         ensureChannels(context)
 
-        val contentText = "Watching $activeCount item(s) after disconnect"
+        val contentText = context.getString(R.string.notif_service_body, activeCount)
 
         return NotificationCompat.Builder(context, SERVICE_CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
             .setColor(COLOR_INSPECTOR_NAVY)
-            .setContentTitle("LeftCheck Active")
+            .setContentTitle(context.getString(R.string.notif_service_title))
             .setContentText(contentText)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOngoing(true)

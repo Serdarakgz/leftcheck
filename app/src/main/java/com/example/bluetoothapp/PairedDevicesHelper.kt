@@ -59,7 +59,7 @@ object PairedDevicesHelper {
                 val connected = isAclConnected(device) || gattConnectedAddresses.contains(device.address)
                 PairedDeviceInfo(
                     macAddress = device.address,
-                    name = device.name ?: "Unknown device",
+                    name = device.name ?: context.getString(R.string.unknown_device_name),
                     isConnected = connected,
                 )
             }

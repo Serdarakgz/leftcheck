@@ -48,7 +48,7 @@ class BluetoothDisconnectReceiver : BroadcastReceiver() {
                     if (savedDevice.deviceType == "CAR") {
                         // Instant exit checklist: no step counting, no ACTIVITY_RECOGNITION, no service.
                         val checklistText = savedDevice.customChecklist?.takeIf { it.isNotBlank() }
-                            ?: "Check wallet, bag, and phone charger before leaving your car."
+                            ?: appContext.getString(R.string.default_car_checklist)
                         NotificationHelper.showTier2UrgentNotification(
                             context = appContext,
                             macAddress = device.address,
@@ -139,7 +139,7 @@ class BluetoothDisconnectReceiver : BroadcastReceiver() {
         if (!hasPermission) return null
         if (device.bondState != BluetoothDevice.BOND_BONDED) return null
 
-        return device.name ?: "Unknown device"
+        return device.name ?: context.getString(R.string.unknown_device_name)
     }
 
     companion object {

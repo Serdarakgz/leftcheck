@@ -1,5 +1,6 @@
 package com.example.bluetoothapp.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -54,6 +55,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -217,13 +219,13 @@ fun HomeTab(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
-                        text = "PROTECTED GEAR",
+                        text = stringResource(R.string.home_section_protected_gear),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = ComicSteelBlueGray,
                     )
                     ComicBadgePill(
-                        text = "${protectedGear.size} ARMED",
+                        text = stringResource(R.string.home_section_armed_count, protectedGear.size),
                         containerColor = ComicGold,
                         contentColor = OnComicGold,
                     )
@@ -330,14 +332,14 @@ private fun ComicHeroStatusPanel(
                         Spacer(modifier = Modifier.width(14.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "SETUP INCOMPLETE",
+                                text = stringResource(R.string.home_hero_setup_incomplete_title),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = ComicPaperWhite,
                             )
                             Spacer(modifier = Modifier.height(3.dp))
                             Text(
-                                text = "Grant required permissions to enable offline protection.",
+                                text = stringResource(R.string.home_hero_setup_incomplete_body),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = ComicPaperWhite.copy(alpha = 0.88f),
                             )
@@ -361,14 +363,14 @@ private fun ComicHeroStatusPanel(
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "ACTIVE WATCH",
+                            text = stringResource(R.string.home_hero_active_watch_title),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.ExtraBold,
                             color = ComicGold,
                         )
                         Spacer(modifier = Modifier.height(3.dp))
                         Text(
-                            text = "Keeping watch on $activeNames — alert ready if you move away",
+                            text = stringResource(R.string.home_hero_active_watch_body, activeNames),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
                             color = ComicPaperWhite,
@@ -379,9 +381,9 @@ private fun ComicHeroStatusPanel(
 
             HeroPanelState.READY -> {
                 val watchHeadline = when (protectedCount) {
-                    0 -> "No devices under watch"
-                    1 -> "1 device under watch"
-                    else -> "$protectedCount devices under watch"
+                    0 -> stringResource(R.string.home_hero_watch_count_zero)
+                    1 -> stringResource(R.string.home_hero_watch_count_one)
+                    else -> stringResource(R.string.home_hero_watch_count_many, protectedCount)
                 }
 
                 Row(
@@ -413,7 +415,7 @@ private fun ComicHeroStatusPanel(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "PROTECTION ACTIVE",
+                                text = stringResource(R.string.home_hero_protection_active_badge),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = ComicEmerald,
@@ -467,7 +469,7 @@ private fun HomeQuickActionRow(
                 )
                 Spacer(modifier = Modifier.width(5.dp))
                 Text(
-                    text = "Logs",
+                    text = stringResource(R.string.action_logs),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
@@ -490,7 +492,7 @@ private fun HomeQuickActionRow(
                 )
                 Spacer(modifier = Modifier.width(5.dp))
                 Text(
-                    text = "Refresh",
+                    text = stringResource(R.string.action_refresh),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
@@ -516,7 +518,7 @@ private fun HomeQuickActionRow(
             )
             Spacer(modifier = Modifier.width(5.dp))
             Text(
-                text = "Add Device",
+                text = stringResource(R.string.action_add_device),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,
@@ -619,14 +621,14 @@ private fun MissingPermissionsComicCard(
                 .padding(16.dp),
         ) {
             Text(
-                text = "Permissions Needed for Background Watch",
+                text = stringResource(R.string.home_permissions_card_title),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.ExtraBold,
                 color = ComicPaperWhite,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Allow Nearby Devices, Physical Activity, and Notifications so LeftCheck can detect disconnects and alert you offline.",
+                text = stringResource(R.string.home_permissions_card_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = ComicSteelBlueGray,
             )
@@ -637,7 +639,7 @@ private fun MissingPermissionsComicCard(
                 contentColor = OnComicGold,
             ) {
                 Text(
-                    text = "Grant Permissions",
+                    text = stringResource(R.string.action_grant_permissions),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.ExtraBold,
                 )
@@ -652,6 +654,8 @@ private fun BatteryOptimizationComicCard(
     onDismissClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val dismissBatteryTipCd = stringResource(R.string.cd_dismiss_battery_tip)
+
     ComicPanelCard(
         modifier = modifier.fillMaxWidth(),
         innerBorderColor = ComicInnerBevel,
@@ -666,7 +670,7 @@ private fun BatteryOptimizationComicCard(
                 verticalAlignment = Alignment.Top,
             ) {
                 Text(
-                    text = "Background Reliability Tip: Works in Optimize mode on most devices, though some phones may require Unrestricted battery access for instant disconnect detection.",
+                    text = stringResource(R.string.home_battery_tip_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = ComicSteelBlueGray,
                     modifier = Modifier
@@ -677,7 +681,7 @@ private fun BatteryOptimizationComicCard(
                     onClick = onDismissClick,
                     modifier = Modifier
                         .size(34.dp)
-                        .semantics { contentDescription = "Dismiss battery tip" },
+                        .semantics { contentDescription = dismissBatteryTipCd },
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_action_close),
@@ -696,7 +700,7 @@ private fun BatteryOptimizationComicCard(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
             ) {
                 Text(
-                    text = "Battery Settings",
+                    text = stringResource(R.string.home_battery_settings_button),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.ExtraBold,
                 )
@@ -729,7 +733,7 @@ private fun EmptyProtectedGearComicCard(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "No gear under watch yet",
+                text = stringResource(R.string.home_empty_title),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.ExtraBold,
                 color = ComicPaperWhite,
@@ -739,7 +743,7 @@ private fun EmptyProtectedGearComicCard(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "Add your earbuds, smartwatch, or car to get automatic reminders before leaving them behind.",
+                text = stringResource(R.string.home_empty_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = ComicSteelBlueGray,
                 textAlign = TextAlign.Center,
@@ -761,7 +765,7 @@ private fun EmptyProtectedGearComicCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Add Device",
+                    text = stringResource(R.string.action_add_device),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.ExtraBold,
                 )
@@ -879,7 +883,7 @@ private fun ProtectedGearComicCard(
             if (selectedType == "CAR") {
                 Spacer(modifier = Modifier.height(12.dp))
                 val checklistText = item.monitored.customChecklist?.takeIf { it.isNotBlank() }
-                    ?: DEFAULT_CAR_CHECKLIST
+                    ?: stringResource(R.string.default_car_checklist)
 
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -895,7 +899,7 @@ private fun ProtectedGearComicCard(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "EXIT CHECKLIST",
+                                text = stringResource(R.string.home_car_exit_checklist_label),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = ComicGold,
                                 fontWeight = FontWeight.ExtraBold,
@@ -925,7 +929,7 @@ private fun ProtectedGearComicCard(
                             )
                             Spacer(modifier = Modifier.width(5.dp))
                             Text(
-                                text = "Edit",
+                                text = stringResource(R.string.action_edit),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.ExtraBold,
                             )
@@ -946,7 +950,7 @@ private fun ComicDeviceStatusPill(
     when {
         isActivelyWatching -> {
             ComicBadgePill(
-                text = "WATCHING",
+                text = stringResource(R.string.device_status_watching),
                 containerColor = ComicCrimson,
                 contentColor = Color.White,
                 leadingDotColor = ComicGold,
@@ -956,7 +960,7 @@ private fun ComicDeviceStatusPill(
 
         isConnected -> {
             ComicBadgePill(
-                text = "CONNECTED",
+                text = stringResource(R.string.device_status_connected),
                 containerColor = ComicEmerald,
                 contentColor = OnComicEmerald,
                 leadingDotColor = OnComicEmerald,
@@ -966,7 +970,7 @@ private fun ComicDeviceStatusPill(
 
         else -> {
             ComicBadgePill(
-                text = "ARMED",
+                text = stringResource(R.string.device_status_armed),
                 containerColor = ComicElevatedSlate,
                 contentColor = ComicSteelBlueGray,
                 modifier = modifier,
@@ -1014,7 +1018,7 @@ private fun ComicCategoryTile(
             )
             Spacer(modifier = Modifier.height(5.dp))
             Text(
-                text = option.label,
+                text = stringResource(option.labelRes),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
                 color = contentTint,
@@ -1038,6 +1042,7 @@ private fun ComicLevelBadgeButton(
     val (fillColor, textColor) = levelBadgeColors(clamped)
     val corner = 10.dp
     val shadow = 2.dp
+    val levelCd = stringResource(R.string.cd_alert_intensity_level, clamped)
 
     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
         Surface(
@@ -1055,7 +1060,7 @@ private fun ComicLevelBadgeButton(
                     )
                 }
                 .semantics {
-                    contentDescription = "Alert intensity level $clamped"
+                    contentDescription = levelCd
                 },
             shape = RoundedCornerShape(corner),
             color = fillColor,
@@ -1067,7 +1072,7 @@ private fun ComicLevelBadgeButton(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "Lv.$clamped",
+                    text = stringResource(R.string.alert_level_badge_short, clamped),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = textColor,
@@ -1087,11 +1092,12 @@ private fun levelBadgeColors(level: Int): Pair<Color, Color> {
     }
 }
 
-private fun baseDistancePhraseForType(deviceType: String): String {
+@StringRes
+private fun baseDistancePhraseResForType(deviceType: String): Int {
     return when (deviceType) {
-        "CAR" -> "Instant exit checklist on disconnect"
-        "WATCH" -> "Gentle check (~20 m) • Urgent alert (~95 m)"
-        else -> "Gentle check (~15 m) • Urgent alert (~90 m)"
+        "CAR" -> R.string.alert_distance_phrase_car
+        "WATCH" -> R.string.alert_distance_phrase_watch
+        else -> R.string.alert_distance_phrase_default
     }
 }
 
@@ -1104,7 +1110,7 @@ private fun DeviceAlertProfileDialog(
     onSelectLevel: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val basePhrase = remember(deviceType) { baseDistancePhraseForType(deviceType) }
+    val basePhrase = stringResource(baseDistancePhraseResForType(deviceType))
 
     BasicAlertDialog(onDismissRequest = onDismiss) {
         ComicPanelCard(
@@ -1122,14 +1128,14 @@ private fun DeviceAlertProfileDialog(
                     .padding(20.dp),
             ) {
                 Text(
-                    text = "ALERT INTENSITY",
+                    text = stringResource(R.string.alert_profile_dialog_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = ComicGold,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "For $deviceName • Tap any level to preview its vibration pulse.",
+                    text = stringResource(R.string.alert_profile_dialog_subtitle, deviceName),
                     style = MaterialTheme.typography.bodySmall,
                     color = ComicSteelBlueGray,
                 )
@@ -1142,25 +1148,25 @@ private fun DeviceAlertProfileDialog(
                 ) {
                     AlertProfileOptionRow(
                         level = DeviceAlertProfileStore.LEVEL_STANDARD,
-                        title = "Lv.1 • Standard",
-                        description = "$basePhrase • 1 strong vibration pulse. Ideal for everyday use.",
+                        title = stringResource(R.string.alert_level_1_title),
+                        description = stringResource(R.string.alert_level_1_desc, basePhrase),
                         selected = selectedLevel == DeviceAlertProfileStore.LEVEL_STANDARD,
                         onClick = { onSelectLevel(DeviceAlertProfileStore.LEVEL_STANDARD) },
                     )
                     AlertProfileOptionRow(
                         level = DeviceAlertProfileStore.LEVEL_MODERATE,
-                        title = "Lv.2 • Moderate",
-                        description = "$basePhrase • 2 strong vibration pulses. Great for thick pockets or coats.",
+                        title = stringResource(R.string.alert_level_2_title),
+                        description = stringResource(R.string.alert_level_2_desc, basePhrase),
                         selected = selectedLevel == DeviceAlertProfileStore.LEVEL_MODERATE,
                         onClick = { onSelectLevel(DeviceAlertProfileStore.LEVEL_MODERATE) },
                     )
                     AlertProfileOptionRow(
                         level = DeviceAlertProfileStore.LEVEL_STRICT,
-                        title = "Lv.3 • Strict",
+                        title = stringResource(R.string.alert_level_3_title),
                         description = if (deviceType == "CAR") {
-                            "$basePhrase • 3 strong vibration pulses. Maximum pocket notice."
+                            stringResource(R.string.alert_level_3_desc_car, basePhrase)
                         } else {
-                            "$basePhrase • 3 strong pulses + extra 'Everything with you?' check ~220 m later."
+                            stringResource(R.string.alert_level_3_desc_default, basePhrase)
                         },
                         selected = selectedLevel == DeviceAlertProfileStore.LEVEL_STRICT,
                         onClick = { onSelectLevel(DeviceAlertProfileStore.LEVEL_STRICT) },
@@ -1182,7 +1188,7 @@ private fun DeviceAlertProfileDialog(
                         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 9.dp),
                     ) {
                         Text(
-                            text = "Done",
+                            text = stringResource(R.string.action_done),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.ExtraBold,
                         )
@@ -1242,7 +1248,7 @@ private fun AlertProfileOptionRow(
                         border = BorderStroke(1.5.dp, ComicInkOutline),
                     ) {
                         Text(
-                            text = "Lv.$level",
+                            text = stringResource(R.string.alert_level_badge_short, level),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
                             color = badgeText,

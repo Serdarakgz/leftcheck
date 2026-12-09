@@ -1,0 +1,269 @@
+<resources>
+    <!-- Brand & Navigation -->
+    <string name="app_name">LeftCheck</string>
+    <string name="brand_badge_no_gps_offline">GPS YOK • ÇEVRİMDIŞI</string>
+    <string name="nav_home">Ana Sayfa</string>
+    <string name="nav_radar">Radar</string>
+    <string name="nav_how_it_works">Nasıl Çalışır</string>
+
+    <!-- Common Actions & Fallbacks -->
+    <string name="unknown_device_name">Bilinmeyen cihaz</string>
+    <string name="action_add_device">Cihaz Ekle</string>
+    <string name="action_grant_permissions">İzinleri Ver</string>
+    <string name="action_refresh">Yenile</string>
+    <string name="action_logs">Günlük</string>
+    <string name="action_edit">Düzenle</string>
+    <string name="action_done">Tamam</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_save">Kaydet</string>
+    <string name="action_copy">Kopyala</string>
+    <string name="action_clear">Temizle</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_got_it">Anladım</string>
+
+    <!-- Shared Section Headers -->
+    <string name="section_connected_now">ŞU AN BAĞLI</string>
+    <string name="section_previously_paired">DAHA ÖNCE EŞLEŞENLER</string>
+    <string name="nearby_permission_needed_title">Yakındaki Cihazlar İzni Gerekli</string>
+
+    <!-- Gear Categories & Protection Modes -->
+    <string name="gear_category_earbuds">Kulaklık</string>
+    <string name="gear_category_watch">Saat</string>
+    <string name="gear_category_car">Araç</string>
+    <string name="gear_category_other">Diğer</string>
+    <string name="protection_mode_car">Araç bağlantısı kesildiği anda anında çıkış kontrol listesi</string>
+    <string name="protection_mode_default">Akıllı ayrılma koruması • Önce sessiz yoklama, unutulursa acil uyarı</string>
+    <string name="default_car_checklist">Araçtan inmeden önce cüzdan, çanta ve telefon şarj kablonu kontrol et.</string>
+
+    <!-- Home Tab -->
+    <string name="home_hero_setup_incomplete_title">KURULUM EKSİK</string>
+    <string name="home_hero_setup_incomplete_body">Çevrimdışı korumayı etkinleştirmek için gerekli izinleri verin.</string>
+    <string name="home_hero_active_watch_title">AKTİF TAKİP</string>
+    <string name="home_hero_active_watch_body">%1$s izleniyor — uzaklaşırsan uyarı hazır</string>
+    <string name="home_hero_protection_active_badge">KORUMA AKTİF</string>
+    <string name="home_hero_watch_count_zero">İzlenen cihaz yok</string>
+    <string name="home_hero_watch_count_one">1 cihaz koruma altında</string>
+    <string name="home_hero_watch_count_many">%1$d cihaz koruma altında</string>
+
+    <string name="home_permissions_card_title">Arka Plan Takibi İçin İzin Gerekli</string>
+    <string name="home_permissions_card_body">LeftCheck\'in bağlantı kopmalarını algılayıp çevrimdışı uyarabilmesi için Yakındaki Cihazlar, Fiziksel Aktivite ve Bildirim izinlerini verin.</string>
+
+    <string name="home_battery_tip_body">Arka Plan İpucu: Çoğu telefonda Optimize modda sorunsuz çalışır; ancak bazı cihazlarda anında algılama için Kısıtlanmamış pil izni gerekebilir.</string>
+    <string name="cd_dismiss_battery_tip">Pil ipucunu kapat</string>
+    <string name="home_battery_settings_button">Pil Ayarları</string>
+
+    <string name="home_empty_title">Henüz korunan cihaz yok</string>
+    <string name="home_empty_body">Kulaklığını, akıllı saatini veya aracını ekleyerek geride unutmadan önce otomatik uyarı al.</string>
+
+    <string name="home_section_protected_gear">KORUNAN CİHAZLAR</string>
+    <string name="home_section_armed_count">%1$d AKTİF</string>
+
+    <string name="device_status_watching">İZLENİYOR</string>
+    <string name="device_status_connected">BAĞLI</string>
+    <string name="device_status_armed">HAZIR</string>
+    <string name="home_car_exit_checklist_label">ÇIKIŞ KONTROL LİSTESİ</string>
+
+    <!-- Alert Intensity Levels -->
+    <string name="alert_level_badge_short">Sv.%1$d</string>
+    <string name="cd_alert_intensity_level">Uyarı şiddeti seviye %1$d</string>
+    <string name="alert_distance_phrase_car">Bağlantı kesildiğinde anında çıkış listesi</string>
+    <string name="alert_distance_phrase_watch">Sessiz yoklama (~20 m) • Acil uyarı (~95 m)</string>
+    <string name="alert_distance_phrase_default">Sessiz yoklama (~15 m) • Acil uyarı (~90 m)</string>
+    <string name="alert_profile_dialog_title">UYARI ŞİDDETİ</string>
+    <string name="alert_profile_dialog_subtitle">%1$s için • Titreşim vuruşunu denemek için bir seviyeye dokunun.</string>
+    <string name="alert_level_1_title">Sv.1 • Standart</string>
+    <string name="alert_level_1_desc">%1$s • 1 güçlü titreşim vuruşu. Günlük kullanım için ideal.</string>
+    <string name="alert_level_2_title">Sv.2 • Orta</string>
+    <string name="alert_level_2_desc">%1$s • 2 güçlü titreşim vuruşu. Kalın cep veya montlar için uygun.</string>
+    <string name="alert_level_3_title">Sv.3 • Sıkı</string>
+    <string name="alert_level_3_desc_car">%1$s • 3 güçlü titreşim vuruşu. Cepte maksimum farkındalık.</string>
+    <string name="alert_level_3_desc_default">%1$s • 3 güçlü titreşim + ~220 m sonra ek \'Her şey yanında mı?\' kontrolü.</string>
+
+    <!-- Car Checklist & Debug Logs Dialogs -->
+    <string name="car_checklist_dialog_title">ARAÇ ÇIKIŞ KONTROL LİSTESİ</string>
+    <string name="car_checklist_dialog_subtitle">%1$s bağlantısı kesildiğinde otomatik gösterilir.</string>
+    <string name="car_checklist_field_label">Çıkış hatırlatma notları</string>
+    <string name="car_checklist_char_counter">%1$d / %2$d</string>
+    <string name="car_checklist_reset_default">Varsayılana Dön</string>
+
+    <string name="debug_logs_dialog_title">TANILAMA GÜNLÜĞÜ</string>
+    <string name="debug_logs_clipboard_label">LeftCheck Tanılama</string>
+
+    <!-- Add Device Tab -->
+    <string name="cd_back_to_home">Ana Sayfaya Dön</string>
+    <string name="add_device_title">Cihaz Ekle</string>
+    <string name="add_device_subtitle">Otomatik korunacak Bluetooth cihazlarını seçin.</string>
+    <string name="add_device_permission_subtitle">LeftCheck\'in bağlı ve eşleşmiş cihazlarını listelemesi için Bluetooth erişimine izin verin.</string>
+    <string name="add_device_empty_title">Eşleşmiş Bluetooth Cihazı Bulunamadı</string>
+    <string name="add_device_empty_subtitle">Android Bluetooth ayarlarından kulaklık, saat veya aracınızı eşleştirip Yenile\'ye dokunun.</string>
+    <string name="add_device_no_connected_now">Şu an bağlı cihaz yok</string>
+    <string name="add_device_all_connected">Eşleşmiş tüm Bluetooth cihazları şu anda bağlı.</string>
+    <string name="roster_status_connected">Bağlı</string>
+    <string name="roster_status_previously_paired">Daha önce eşleşti</string>
+    <string name="roster_button_protected">Korunuyor</string>
+    <string name="roster_button_add">+ Ekle</string>
+
+    <!-- Signal Radar Tab -->
+    <string name="radar_title">Sinyal Radarı</string>
+    <string name="radar_subtitle">Yakında düşen kulaklık veya saati GPS olmadan bulun.</string>
+    <string name="cd_how_radar_works">Sinyal Radarı nasıl çalışır</string>
+    <string name="radar_bt_permission_body">İç mekânda sinyal takibi amacıyla kulaklık ve saatlerinizi listelemek için Bluetooth erişimine izin verin.</string>
+    <string name="radar_no_gear_title">Taşınabilir Bluetooth Cihazı Bulunamadı</string>
+    <string name="radar_no_gear_body">Bluetooth ayarlarından kulaklık veya akıllı saatinizi eşleştirip Yenile\'ye dokunun. Araç ses sistemleri burada otomatik gizlenir.</string>
+    <string name="radar_no_connected_hint">Şu an bağlı kulaklık veya saat yok. Aşağıdaki eşleşmiş cihazları yakında tarayabilirsiniz.</string>
+    <string name="radar_candidate_connected_status">Bağlı • Sinyal ve Çaldırma hazır</string>
+    <string name="radar_candidate_disconnected_status">Bağlı değil • Yakın BLE taraması</string>
+    <string name="radar_action_locate">Bul</string>
+    <string name="radar_action_scan">Tara</string>
+
+    <string name="radar_quick_tips_header">CİHAZINIZI NASIL BULURSUNUZ</string>
+    <string name="radar_tip_1_title">Yavaşça 360° dönün ve yönü izleyin</string>
+    <string name="radar_tip_1_body">Vücudunuz Bluetooth dalgalarını keser. Yavaşça tam tur dönün ve yüzdenin arttığı yöne (▲ Yaklaşıyorsun) doğru yürüyün.</string>
+    <string name="radar_tip_2_title">Köşeleri ZİRVE ile karşılaştırın</string>
+    <string name="radar_tip_2_body">En güçlü köşeyi veya koltuk minderini bulmak için ZİRVE değerini izleyin. Yeni bir odaya geçtiğinizde sıfırlamak için ZİRVE\'ye dokunun.</string>
+    <string name="radar_tip_3_title">Bağlıyken Kulaklığı Çaldır\'a dokunun</string>
+    <string name="radar_tip_3_body">Kayıp kulaklık bağlıysa ve kimsenin kulağında değilse doğrudan kulaklıktan tiz bulucu ses çalmak için Kulaklığı Çaldır\'a dokunun.</string>
+
+    <string name="cd_back_to_device_list">Cihaz listesine dön</string>
+    <string name="cd_radar_tips_help">Radar ipuçları ve yardım</string>
+
+    <string name="radar_ble_perm_unlock_title">Canlı BLE Sinyal Ölçeri Aç</string>
+    <string name="radar_ble_perm_needed_title">Yakın Tarama İzni Gerekli</string>
+    <string name="radar_ble_perm_unlock_body">%1$s klasik ses üzerinden bağlı. BLE sinyal gücünü de ölçmek için Yakın Bluetooth Taramasına izin verin (%%100 çevrimdışı, GPS yok) veya hemen aşağıdan Kulaklığı Çaldır\'ı kullanın.</string>
+    <string name="radar_ble_perm_needed_body">%1$s bağlı olmadığı için radyo sinyalini dinlemek üzere Yakın Bluetooth Tarama izni gerekiyor — yine %%100 çevrimdışı ve GPS\'siz.</string>
+    <string name="radar_action_allow_nearby_scan">Yakın Taramaya İzin Ver</string>
+
+    <string name="radar_peak_label">ZİRVE: %%%1$d</string>
+    <string name="cd_radar_peak_reset">Zirve sinyal yüzde %1$d. Sıfırlamak için dokunun.</string>
+    <string name="radar_percent_value">%%%1$d</string>
+    <string name="radar_percent_placeholder">--</string>
+
+    <string name="radar_trend_getting_closer">▲ Yaklaşıyorsun</string>
+    <string name="radar_trend_moving_away">▼ Uzaklaşıyorsun</string>
+    <string name="radar_trend_holding_steady">• Sabit</string>
+    <string name="radar_trend_scanning">Taranıyor…</string>
+
+    <string name="radar_status_live_signal">CANLI SİNYAL</string>
+    <string name="radar_status_searching">ARANIYOR</string>
+    <string name="radar_status_ring_ready">ÇALDIRMA HAZIR</string>
+    <string name="radar_status_scan_locked">TARAMA KİLİTLİ</string>
+    <string name="radar_status_bt_off">BLUETOOTH KAPALI</string>
+    <string name="radar_status_no_signal">SİNYAL YOK</string>
+    <string name="radar_status_standby">BEKLEMEDE</string>
+
+    <string name="radar_zone_cold">SOĞUK</string>
+    <string name="radar_zone_warm">ILIK</string>
+    <string name="radar_zone_hot">SICAK</string>
+    <string name="radar_zone_right_here">HEMEN BURADA</string>
+    <string name="radar_zone_signal">SİNYAL</string>
+    <string name="radar_zone_scanning">TARANIYOR</string>
+    <string name="radar_zone_audio_link">SES BAĞLANTISI</string>
+    <string name="radar_zone_out_of_range">MENZİL DIŞI</string>
+    <string name="radar_zone_allow_scan">İZİN VER</string>
+    <string name="radar_zone_bt_off">BT KAPALI</string>
+    <string name="radar_zone_idle">HAZIR</string>
+
+    <string name="radar_ring_stop">Çaldırmayı Durdur</string>
+    <string name="radar_ring_start_button">Kulaklığı Çaldır</string>
+    <string name="radar_ring_connect_first">Çaldırmak için bağlanın</string>
+    <string name="radar_ring_hint_connected">Bulucu ses bağlı kulaklıktan çalar</string>
+    <string name="radar_ring_hint_disconnected">Çaldırmak için Bluetooth ses bağlantısı kurun</string>
+    <string name="radar_media_vol_badge">Medya Sesi: %%%1$d</string>
+
+    <string name="radar_low_volume_zero" formatted="false">Kulaklığı duymak için medya sesini açın (şu an %0).</string>
+    <string name="radar_low_volume_percent">Kulaklığı duymak için medya sesini açın (şu an %%%1$d).</string>
+    <string name="radar_disconnected_ring_tip">Kulaklığı Çaldır için aktif Bluetooth ses bağlantısı gerekir. Sinyal Radarı ile yaklaşın; %1$s tekrar bağlandığı anda özellik otomatik açılır.</string>
+
+    <string name="radar_guide_pinging_title">KULAKLIK SESİNİ DİNLEYİN</string>
+    <string name="radar_guide_pinging_body">Doğrudan %1$s üzerinden tiz çift tonlu bulucu ses çalınıyor (2,5 sn\'de yumuşakça yükselir, 45 sn sonra otomatik durur). Odayı sessizleştirip minder altlarını, cepleri ve çantaları kontrol edin.</string>
+    <string name="radar_guide_cold_title">ZAYIF SİNYAL • 360° DÖNÜN</string>
+    <string name="radar_guide_cold_body">Yüzdeyi ve yön göstergesini izleyerek yavaşça tam tur dönün. ▲ Yaklaşıyorsun yazan yöne dönüp ilerleyin.</string>
+    <string name="radar_guide_warm_title">ISINIYOR • YÜRÜMEYE DEVAM</string>
+    <string name="radar_guide_warm_body">Sinyal güçleniyor! ZİRVE değerini izleyerek birkaç adım ilerleyin. Gösterge ▼ Uzaklaşıyorsun olursa geri dönün.</string>
+    <string name="radar_guide_hot_title">ÇOK YAKIN • ETRAFI KONTROL EDİN</string>
+    <string name="radar_guide_hot_body">%1$s muhtemelen ~1–3 metre yakınınızda. Hemen çevrenizdeki masaları, ceket ceplerini, koltuk minderlerini ve çantaları kontrol edin.</string>
+    <string name="radar_guide_right_here_title">TAM YANINIZDA!</string>
+    <string name="radar_guide_right_here_body">Maksimum sinyal gücü! %1$s göz önünde olmayan bağlı bir kulaklıksa yerini sesle bulmak için yukarıdan Kulaklığı Çaldır\'a dokunun.</string>
+    <string name="radar_guide_tracking_title">SİNYAL İZLENİYOR</string>
+    <string name="radar_guide_tracking_body">Yavaşça hareket edin ve yüzde ile yön değişimini izleyin.</string>
+    <string name="radar_guide_classic_audio_title">KLASİK SES İLE BAĞLI</string>
+    <string name="radar_guide_classic_audio_body">%1$s Bluetooth menzilinde bağlı ancak şu anda canlı BLE sinyali yayınlamıyor. Doğrudan kulaklıktan bulucu ses çalmak için yukarıdan Kulaklığı Çaldır\'a dokunun!</string>
+    <string name="radar_guide_searching_title">YAKINDAKİ RADYO DALGALARI TARANIYOR</string>
+    <string name="radar_guide_searching_body">Odada yavaşça dolaşın. Not: Kapalı şarj kutusundaki kablosuz kulaklıklar kapak açılana kadar genellikle Bluetooth\'u kapatır.</string>
+    <string name="radar_guide_android11_title">SIFIR-GPS GİZLİLİK MODU (ANDROID 11)</string>
+    <string name="radar_guide_android11_body" formatted="false">Android 11 ve öncesi, bağlı olmayan BLE taramaları için GPS Konumu zorunlu kılar. %100 GPS\'siz kalmak için Sinyal Radarı, cihazınız bağlandığı anda canlı sinyal gücünü izler.</string>
+    <string name="radar_guide_no_signal_title">YAKINDA SİNYAL ALGILANAMADI</string>
+    <string name="radar_guide_no_signal_body">Yakında %1$s sinyali alınamadı. Kapalı şarj kutusundaysa, kapalıysa veya başka odadaysa biraz yaklaşıp Tekrar Tara\'ya dokunun.</string>
+    <string name="radar_guide_bt_off_title">BLUETOOTH KAPALI</string>
+    <string name="radar_guide_bt_off_body">LeftCheck\'in yakındaki sinyal gücünü ölçebilmesi için Hızlı Ayarlar\'dan Bluetooth\'u açın.</string>
+    <string name="radar_guide_perm_needed_title">TARAMA İZNİ GEREKLİ</string>
+    <string name="radar_guide_perm_needed_body">Bağlı olmayan Bluetooth sinyallerini GPS olmadan dinlemek için yukarıdan Yakın Taramaya İzin Ver\'e dokunun.</string>
+    <string name="radar_guide_ready_title">SİNYAL RADARI HAZIR</string>
+    <string name="radar_guide_ready_body">Sinyal değişimlerini izlemek için yavaşça dönün.</string>
+    <string name="radar_action_scan_again">Tekrar Tara</string>
+
+    <string name="radar_safety_dialog_title">KULAK GÜVENLİĞİ KONTROLÜ</string>
+    <string name="radar_safety_dialog_warning">Çaldırmadan önce HİÇ KİMSENİN kulaklığı kulağına takmadığından emin olun.</string>
+    <string name="radar_safety_dialog_body">LeftCheck, %1$s üzerinden 2,5 saniyede yumuşakça yükselen tiz bir bulucu ses çalacak (45 saniye sonra otomatik durur).</string>
+    <string name="radar_safety_start_ringing">Çaldırmayı Başlat</string>
+
+    <string name="radar_help_dialog_title">SİNYAL RADARI REHBERİ</string>
+    <string name="radar_help_dialog_subtitle" formatted="false">İç mekân Bluetooth bulucu • %100 çevrimdışı, GPS yok</string>
+    <string name="radar_help_step_1_title">360° dönün ve Yaklaşıyorsun uyarısını izleyin</string>
+    <string name="radar_help_step_1_body">Vücudunuz 2,4 GHz Bluetooth dalgalarını soğurur. Olduğunuz yerde yavaşça 360° dönün; yüzdenin arttığı ve ▲ Yaklaşıyorsun yanan yöne doğru yürüyün.</string>
+    <string name="radar_help_step_2_title">ZİRVE değerini kullanın ve kutuyu kontrol edin</string>
+    <string name="radar_help_step_2_body">Yeni bir odada en yüksek değeri sıfırlamak için ZİRVE\'ye dokunun. Kapalı şarj kutularının kapak açılana kadar genellikle sinyali kapattığını unutmayın.</string>
+    <string name="radar_help_step_3_title">Kulaklığı Çaldır ile nokta atışı bulun</string>
+    <string name="radar_help_step_3_body">Kayıp kulaklık yastık altında, cepte veya koltukta bağlıyken kimsenin takmadığını onaylayıp Kulaklığı Çaldır\'a dokunarak tiz bulucu ses çalın.</string>
+
+    <!-- How It Works Tab -->
+    <string name="how_it_works_title">Nasıl Çalışır</string>
+    <string name="how_it_works_subtitle">Eşyalarınızı geride unutmadan önce sizi uyaran sade ve çevrimdışı koruma.</string>
+    <string name="guide_step_1_title">Sessiz Bağlantı Takibi</string>
+    <string name="guide_step_1_body">Kulaklık, saat veya araç Bluetooth bağlantısı kesildiği anda LeftCheck sessizce takibe başlar — masanızda otururken gereksiz alarm çalmaz.</string>
+    <string name="guide_step_2_title">Yürüyüş Kontrolü • Sıfır GPS</string>
+    <string name="guide_step_2_body">GPS veya internet kullanmadan, cihazı yalnızca masaya bırakıp bırakmadığınızı ya da gerçekten yürüyüp uzaklaştığınızı algılar.</string>
+    <string name="guide_step_3_title">Cihaza Özel Mesafe Uyarıları</string>
+    <string name="guide_step_3_intro">Her cihaz türü günlük hayata göre ayarlanmış bir mesafe profili kullanır:</string>
+    <string name="guide_profile_car_title">Araç (Bağlantı kesildiği anda)</string>
+    <string name="guide_profile_car_desc">Araç Bluetooth bağlantısı kesildiği anda çıkış kontrol listenizi (cüzdan, çanta, şarj kablosu) gecikmeden gönderir.</string>
+    <string name="guide_profile_earbuds_title">Kulaklık ve Aksesuar (~15 m / ~90 m)</string>
+    <string name="guide_profile_earbuds_desc">~15 metrede \'Yanımda\' düğmeli sessiz bir yoklama, ~90 metreye kadar yürümeye devam ederseniz güçlü titreşimli acil uyarı gönderir.</string>
+    <string name="guide_profile_watch_title">Akıllı Saat (~20 m / ~95 m)</string>
+    <string name="guide_profile_watch_desc">Saatinizi başka bir odada şarjda bıraktığınızda yanlış uyarı vermemek için daha geniş iç mekân payı tanır.</string>
+    <string name="guide_intensity_card_title">Uyarı Şiddeti Seviyeleri (Sv.1 – Sv.3)</string>
+    <string name="guide_intensity_card_intro">Titreşim gücünü ayarlamak için Ana Sayfa\'daki korunan cihaz kartında Sv.1–Sv.3 rozetine dokunun:</string>
+    <string name="guide_intensity_lv1_desc">Acil uyarıda 1 güçlü titreşim vuruşu — normal günlük kullanım için.</string>
+    <string name="guide_intensity_lv2_desc">Acil uyarıda 2 güçlü titreşim vuruşu — mont veya kot cebinde daha kolay hissedilir.</string>
+    <string name="guide_intensity_lv3_desc">3 güçlü titreşim vuruşu + tam iç rahatlığı için ~220 m sonra ek \'Her şey yanında mı?\' kontrolü.</string>
+    <string name="guide_step_4_title">Toplu Taşıma ve Otomatik Bağlantı Zekâsı</string>
+    <string name="guide_step_4_body">Otobüs veya trendeyken yanlış uyarılar duraklatılır, cihazınız tekrar bağlandığı anda takip biter ve araçla uzaklaşırsanız yanıtsız yoklamalar otomatik olarak acil uyarıya dönüşür.</string>
+    <string name="guide_step_5_title">Sinyal Radarı ve Sesli Bulucu</string>
+    <string name="guide_step_5_body">Yakında kulaklık veya saat mi düşürdünüz? Canlı sinyal gücünü ve zirve yönünü izlemek ya da bağlı kulaklıktan güvenli bulucu ses çalmak için Radar sekmesini açın.</string>
+    <string name="guide_pill_offline" formatted="false">%100 Çevrimdışı</string>
+    <string name="guide_pill_no_gps">GPS Yok</string>
+    <string name="guide_pill_low_battery">Düşük Pil</string>
+    <string name="guide_privacy_summary_body">LeftCheck, korunan bir Bluetooth cihazının bağlantısı kesilene kadar tamamen uyku modunda kalır; pil tüketimini en azda tutar ve tüm verileri telefonunuzda saklar.</string>
+
+    <!-- Notifications & Background Monitoring -->
+    <string name="notif_channel_silent_name">Sessiz Bağlantı Kesilme Uyarıları</string>
+    <string name="notif_channel_silent_desc">Korunan Bluetooth cihazların bağlantısı kesildiğinde nazik yoklamalar</string>
+    <string name="notif_channel_urgent_name">Acil Unutma Uyarıları</string>
+    <string name="notif_channel_urgent_desc">Korunan eşyalar geride unutulduğunda gönderilen acil uyarılar</string>
+    <string name="notif_channel_service_name">LeftCheck Aktif Takip</string>
+    <string name="notif_channel_service_desc">Bağlantı kesildikten sonra aktif takip durumu</string>
+
+    <string name="notif_action_with_me">Yanımda</string>
+    <string name="notif_tier1_title">%1$s bağlantısı kesildi</string>
+    <string name="notif_tier1_body">Hâlâ yanında mı? Onaylamak için \'Yanımda\'ya dokun; uzaklaşırsan seni uyaracağız.</string>
+    <string name="notif_tier2_title">Unuttun mu? Kontrol et: %1$s</string>
+    <string name="notif_tier2_body_vehicle_entered">Araca binmeden önce %1$s geride unutulmuş olabilir.</string>
+    <string name="notif_tier2_body_car_connected">Aracına bindiğinde %1$s hâlâ bağlı değil. Geride unutmuş olabilir misin?</string>
+    <string name="notif_tier2_body_walked_further">Yürümeye devam ettin ancak %1$s hâlâ bağlı değil.</string>
+    <string name="notif_tier2_body_unacknowledged">%1$s hâlâ bağlı değil. Geride unutmuş olabilir misin?</string>
+    <string name="notif_tier2_body_timeout_final">%1$s hâlâ bağlı değil — takip bitmeden önceki son hatırlatma.</string>
+    <string name="notif_tier3_title">Her şey yanında mı?</string>
+    <string name="notif_tier3_body">%1$s için son kontrol — geride hiçbir şey kalmadığından emin ol.</string>
+    <string name="notif_service_title">LeftCheck Aktif</string>
+    <string name="notif_service_body">Bağlantı kesilmesi sonrası %1$d cihaz izleniyor</string>
+</resources>

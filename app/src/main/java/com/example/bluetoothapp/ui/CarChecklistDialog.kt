@@ -23,8 +23,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.bluetoothapp.R
 import com.example.bluetoothapp.ui.theme.ComicChecklistInset
 import com.example.bluetoothapp.ui.theme.ComicGold
 import com.example.bluetoothapp.ui.theme.ComicInkOutline
@@ -42,9 +44,10 @@ fun CarChecklistDialog(
     onDismiss: () -> Unit,
     onSave: (String?) -> Unit,
 ) {
-    var checklistInput by rememberSaveable(deviceName, initialChecklist) {
+    val defaultChecklist = stringResource(R.string.default_car_checklist)
+    var checklistInput by rememberSaveable(deviceName, initialChecklist, defaultChecklist) {
         mutableStateOf(
-            initialChecklist?.takeIf { it.isNotBlank() } ?: DEFAULT_CAR_CHECKLIST,
+            initialChecklist?.takeIf { it.isNotBlank() } ?: defaultChecklist,
         )
     }
 
@@ -64,14 +67,14 @@ fun CarChecklistDialog(
                     .padding(20.dp),
             ) {
                 Text(
-                    text = "CAR EXIT CHECKLIST",
+                    text = stringResource(R.string.car_checklist_dialog_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = ComicGold,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Shown automatically after you leave $deviceName.",
+                    text = stringResource(R.string.car_checklist_dialog_subtitle, deviceName),
                     style = MaterialTheme.typography.bodySmall,
                     color = ComicSteelBlueGray,
                 )
@@ -85,7 +88,7 @@ fun CarChecklistDialog(
                             checklistInput = updated
                         }
                     },
-                    label = { Text(text = "Exit reminder items") },
+                    label = { Text(text = stringResource(R.string.car_checklist_field_label)) },
                     minLines = 3,
                     maxLines = 6,
                     shape = RoundedCornerShape(14.dp),
@@ -102,7 +105,11 @@ fun CarChecklistDialog(
                     ),
                     supportingText = {
                         Text(
-                            text = "${checklistInput.length} / $MAX_CAR_CHECKLIST_LENGTH",
+                            text = stringResource(
+                                R.string.car_checklist_char_counter,
+                                checklistInput.length,
+                                MAX_CAR_CHECKLIST_LENGTH,
+                            ),
                             color = ComicSteelBlueGray,
                         )
                     },
@@ -117,10 +124,10 @@ fun CarChecklistDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     TextButton(
-                        onClick = { checklistInput = DEFAULT_CAR_CHECKLIST },
+                        onClick = { checklistInput = defaultChecklist },
                     ) {
                         Text(
-                            text = "Reset Default",
+                            text = stringResource(R.string.car_checklist_reset_default),
                             color = ComicSteelBlueGray,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -132,7 +139,7 @@ fun CarChecklistDialog(
                     ) {
                         TextButton(onClick = onDismiss) {
                             Text(
-                                text = "Cancel",
+                                text = stringResource(R.string.action_cancel),
                                 color = ComicPaperWhite,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -142,7 +149,7 @@ fun CarChecklistDialog(
                             onClick = {
                                 val trimmed = checklistInput.trim()
                                 val valueToPersist = trimmed.takeIf {
-                                    it.isNotBlank() && (it != DEFAULT_CAR_CHECKLIST)
+                                    it.isNotBlank() && (it != defaultChecklist)
                                 }
                                 onSave(valueToPersist)
                             },
@@ -152,7 +159,7 @@ fun CarChecklistDialog(
                             contentPadding = PaddingValues(horizontal = 18.dp, vertical = 9.dp),
                         ) {
                             Text(
-                                text = "Save",
+                                text = stringResource(R.string.action_save),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.ExtraBold,
                             )

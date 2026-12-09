@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.bluetoothapp.R
 import com.example.bluetoothapp.ui.theme.ComicEmerald
@@ -49,7 +50,7 @@ fun BrandHeader(
         ) {
             Image(
                 painter = painterResource(id = R.drawable.logo_leftcheck),
-                contentDescription = "LeftCheck",
+                contentDescription = stringResource(R.string.app_name),
                 contentScale = ContentScale.Crop,
                 alignment = Alignment.Center,
                 modifier = Modifier
@@ -62,7 +63,7 @@ fun BrandHeader(
             Spacer(modifier = Modifier.width(12.dp))
 
             ComicBadgePill(
-                text = "NO GPS • OFFLINE",
+                text = stringResource(R.string.brand_badge_no_gps_offline),
                 containerColor = ComicPanelSurface,
                 contentColor = ComicPaperWhite,
                 borderColor = ComicInkOutline,

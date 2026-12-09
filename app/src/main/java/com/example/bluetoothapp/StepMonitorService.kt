@@ -89,7 +89,8 @@ class StepMonitorService : Service(), SensorEventListener {
 
         ActivityTransitionManager.registerTransitions(this)
 
-        val deviceName = intent.getStringExtra(EXTRA_DEVICE_NAME) ?: "Unknown device"
+        val deviceName = intent.getStringExtra(EXTRA_DEVICE_NAME)
+            ?: getString(R.string.unknown_device_name)
         val deviceType = intent.getStringExtra(EXTRA_DEVICE_TYPE) ?: "EARBUDS"
         val customChecklist = intent.getStringExtra(EXTRA_CUSTOM_CHECKLIST)
         val config = DeviceAlertPolicy.forDeviceType(deviceType)
@@ -122,8 +123,8 @@ class StepMonitorService : Service(), SensorEventListener {
                     context = this,
                     macAddress = macAddress,
                     deviceName = deviceName,
-                    contentText = customChecklist
-                        ?: "Check wallet, bag, and phone charger before leaving your car.",
+                    contentText = customChecklist?.takeIf { it.isNotBlank() }
+                        ?: getString(R.string.default_car_checklist),
                 )
             } else {
                 NotificationHelper.showTier1SilentNotification(
@@ -226,7 +227,10 @@ class StepMonitorService : Service(), SensorEventListener {
                 triggerTier2Escalation(
                     macAddress = macAddress,
                     session = session,
-                    contentText = "${session.deviceName} may have been left behind before getting in a vehicle.",
+                    contentText = getString(
+                        R.string.notif_tier2_body_vehicle_entered,
+                        session.deviceName,
+                    ),
                     logMessage = "Tier 2 urgent alert escalated via IN_VEHICLE ENTER for ${session.deviceName} ($macAddress)",
                     allowLevel3FollowUp = false,
                     completedMacs = completedMacs,
@@ -254,7 +258,10 @@ class StepMonitorService : Service(), SensorEventListener {
                 triggerTier2Escalation(
                     macAddress = macAddress,
                     session = session,
-                    contentText = "${session.deviceName} is still disconnected as you got in your car. Did you leave it behind?",
+                    contentText = getString(
+                        R.string.notif_tier2_body_car_connected,
+                        session.deviceName,
+                    ),
                     logMessage = "Tier 2 urgent alert escalated immediately via saved CAR connect ($connectedCarMac) for ${session.deviceName} ($macAddress)",
                     allowLevel3FollowUp = false,
                     completedMacs = completedMacs,
@@ -375,7 +382,7 @@ class StepMonitorService : Service(), SensorEventListener {
                             macAddress = macAddress,
                             session = session,
                             contentText = session.customChecklist?.takeIf { it.isNotBlank() }
-                                ?: "Check wallet, bag, and phone charger before leaving your car.",
+                                ?: getString(R.string.default_car_checklist),
                             logMessage = "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) at delta=$delta steps",
                             allowLevel3FollowUp = true,
                             completedMacs = completedMacs,
@@ -405,7 +412,10 @@ class StepMonitorService : Service(), SensorEventListener {
                                 triggerTier2Escalation(
                                     macAddress = macAddress,
                                     session = session,
-                                    contentText = "${session.deviceName} is still disconnected after walking further.",
+                                    contentText = getString(
+                                        R.string.notif_tier2_body_walked_further,
+                                        session.deviceName,
+                                    ),
                                     logMessage = "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) after acknowledgement at ackDelta=$ackDelta steps",
                                     allowLevel3FollowUp = true,
                                     completedMacs = completedMacs,
@@ -418,7 +428,10 @@ class StepMonitorService : Service(), SensorEventListener {
                                 triggerTier2Escalation(
                                     macAddress = macAddress,
                                     session = session,
-                                    contentText = "${session.deviceName} is still disconnected. Did you leave it behind?",
+                                    contentText = getString(
+                                        R.string.notif_tier2_body_unacknowledged,
+                                        session.deviceName,
+                                    ),
                                     logMessage = "Tier 2 urgent alert triggered for ${session.deviceName} ($macAddress) unacknowledged at unackDelta=$unackDelta steps",
                                     allowLevel3FollowUp = true,
                                     completedMacs = completedMacs,
@@ -570,7 +583,10 @@ class StepMonitorService : Service(), SensorEventListener {
                     triggerTier2Escalation(
                         macAddress = mac,
                         session = session,
-                        contentText = "${session.deviceName} is still disconnected — final reminder before watch ends.",
+                        contentText = getString(
+                            R.string.notif_tier2_body_timeout_final,
+                            session.deviceName,
+                        ),
                         logMessage = "Tier 2 urgent alert escalated on 60-min timeout for ${session.deviceName} ($mac)",
                         allowLevel3FollowUp = false,
                         completedMacs = expiredCompletedMacs,

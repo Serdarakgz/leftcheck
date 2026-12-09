@@ -1,3 +1,269 @@
 <resources>
+    <!-- Brand & Navigation -->
     <string name="app_name">LeftCheck</string>
+    <string name="brand_badge_no_gps_offline">NO GPS • OFFLINE</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_radar">Radar</string>
+    <string name="nav_how_it_works">How It Works</string>
+
+    <!-- Common Actions & Fallbacks -->
+    <string name="unknown_device_name">Unknown device</string>
+    <string name="action_add_device">Add Device</string>
+    <string name="action_grant_permissions">Grant Permissions</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_logs">Logs</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_done">Done</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_close">Close</string>
+    <string name="action_got_it">Got It</string>
+
+    <!-- Shared Section Headers -->
+    <string name="section_connected_now">CONNECTED NOW</string>
+    <string name="section_previously_paired">PREVIOUSLY PAIRED</string>
+    <string name="nearby_permission_needed_title">Nearby Devices Permission Needed</string>
+
+    <!-- Gear Categories & Protection Modes -->
+    <string name="gear_category_earbuds">Earbuds</string>
+    <string name="gear_category_watch">Watch</string>
+    <string name="gear_category_car">Car</string>
+    <string name="gear_category_other">Other</string>
+    <string name="protection_mode_car">Instant exit checklist the moment your car disconnects</string>
+    <string name="protection_mode_default">Smart separation guard • Gentle check first, urgent alert if left behind</string>
+    <string name="default_car_checklist">Check wallet, bag, and phone charger before leaving your car.</string>
+
+    <!-- Home Tab -->
+    <string name="home_hero_setup_incomplete_title">SETUP INCOMPLETE</string>
+    <string name="home_hero_setup_incomplete_body">Grant required permissions to enable offline protection.</string>
+    <string name="home_hero_active_watch_title">ACTIVE WATCH</string>
+    <string name="home_hero_active_watch_body">Keeping watch on %1$s — alert ready if you move away</string>
+    <string name="home_hero_protection_active_badge">PROTECTION ACTIVE</string>
+    <string name="home_hero_watch_count_zero">No devices under watch</string>
+    <string name="home_hero_watch_count_one">1 device under watch</string>
+    <string name="home_hero_watch_count_many">%1$d devices under watch</string>
+
+    <string name="home_permissions_card_title">Permissions Needed for Background Watch</string>
+    <string name="home_permissions_card_body">Allow Nearby Devices, Physical Activity, and Notifications so LeftCheck can detect disconnects and alert you offline.</string>
+
+    <string name="home_battery_tip_body">Background Reliability Tip: Works in Optimize mode on most devices, though some phones may require Unrestricted battery access for instant disconnect detection.</string>
+    <string name="cd_dismiss_battery_tip">Dismiss battery tip</string>
+    <string name="home_battery_settings_button">Battery Settings</string>
+
+    <string name="home_empty_title">No gear under watch yet</string>
+    <string name="home_empty_body">Add your earbuds, smartwatch, or car to get automatic reminders before leaving them behind.</string>
+
+    <string name="home_section_protected_gear">PROTECTED GEAR</string>
+    <string name="home_section_armed_count">%1$d ARMED</string>
+
+    <string name="device_status_watching">WATCHING</string>
+    <string name="device_status_connected">CONNECTED</string>
+    <string name="device_status_armed">ARMED</string>
+    <string name="home_car_exit_checklist_label">EXIT CHECKLIST</string>
+
+    <!-- Alert Intensity Levels -->
+    <string name="alert_level_badge_short">Lv.%1$d</string>
+    <string name="cd_alert_intensity_level">Alert intensity level %1$d</string>
+    <string name="alert_distance_phrase_car">Instant exit checklist on disconnect</string>
+    <string name="alert_distance_phrase_watch">Gentle check (~20 m) • Urgent alert (~95 m)</string>
+    <string name="alert_distance_phrase_default">Gentle check (~15 m) • Urgent alert (~90 m)</string>
+    <string name="alert_profile_dialog_title">ALERT INTENSITY</string>
+    <string name="alert_profile_dialog_subtitle">For %1$s • Tap any level to preview its vibration pulse.</string>
+    <string name="alert_level_1_title">Lv.1 • Standard</string>
+    <string name="alert_level_1_desc">%1$s • 1 strong vibration pulse. Ideal for everyday use.</string>
+    <string name="alert_level_2_title">Lv.2 • Moderate</string>
+    <string name="alert_level_2_desc">%1$s • 2 strong vibration pulses. Great for thick pockets or coats.</string>
+    <string name="alert_level_3_title">Lv.3 • Strict</string>
+    <string name="alert_level_3_desc_car">%1$s • 3 strong vibration pulses. Maximum pocket notice.</string>
+    <string name="alert_level_3_desc_default">%1$s • 3 strong pulses + extra \'Everything with you?\' check ~220 m later.</string>
+
+    <!-- Car Checklist & Debug Logs Dialogs -->
+    <string name="car_checklist_dialog_title">CAR EXIT CHECKLIST</string>
+    <string name="car_checklist_dialog_subtitle">Shown automatically after you leave %1$s.</string>
+    <string name="car_checklist_field_label">Exit reminder items</string>
+    <string name="car_checklist_char_counter">%1$d / %2$d</string>
+    <string name="car_checklist_reset_default">Reset Default</string>
+
+    <string name="debug_logs_dialog_title">GADGET DIAGNOSTICS LOG</string>
+    <string name="debug_logs_clipboard_label">LeftCheck Diagnostics</string>
+
+    <!-- Add Device Tab -->
+    <string name="cd_back_to_home">Back to Home</string>
+    <string name="add_device_title">Add Device</string>
+    <string name="add_device_subtitle">Choose Bluetooth gear to protect automatically.</string>
+    <string name="add_device_permission_subtitle">Allow Bluetooth access so LeftCheck can list your connected and paired gear.</string>
+    <string name="add_device_empty_title">No Paired Bluetooth Gear Found</string>
+    <string name="add_device_empty_subtitle">Pair your earbuds, watch, or car in Android Bluetooth settings, then tap Refresh.</string>
+    <string name="add_device_no_connected_now">No devices connected right now</string>
+    <string name="add_device_all_connected">All paired Bluetooth devices are currently connected.</string>
+    <string name="roster_status_connected">Connected</string>
+    <string name="roster_status_previously_paired">Previously paired</string>
+    <string name="roster_button_protected">Protected</string>
+    <string name="roster_button_add">+ Add</string>
+
+    <!-- Signal Radar Tab -->
+    <string name="radar_title">Signal Radar</string>
+    <string name="radar_subtitle">Find dropped earbuds or watches nearby without GPS.</string>
+    <string name="cd_how_radar_works">How Signal Radar works</string>
+    <string name="radar_bt_permission_body">Allow Bluetooth access so LeftCheck can list your earbuds, headphones, and watches for indoor signal tracking.</string>
+    <string name="radar_no_gear_title">No Portable Bluetooth Gear Found</string>
+    <string name="radar_no_gear_body">Pair your earbuds, headphones, or smartwatch in Bluetooth settings, then tap Refresh. Car audio systems are automatically hidden here.</string>
+    <string name="radar_no_connected_hint">No earbuds or watches connected right now. You can still scan nearby paired gear below.</string>
+    <string name="radar_candidate_connected_status">Connected • Signal &amp; Ring ready</string>
+    <string name="radar_candidate_disconnected_status">Disconnected • Nearby BLE scan</string>
+    <string name="radar_action_locate">Locate</string>
+    <string name="radar_action_scan">Scan</string>
+
+    <string name="radar_quick_tips_header">HOW TO FIND YOUR GEAR</string>
+    <string name="radar_tip_1_title">Sweep 360° slowly &amp; follow the trend</string>
+    <string name="radar_tip_1_body" formatted="false">Your body blocks Bluetooth radio waves. Turn slowly in a circle and walk toward the direction where the % climbs (▲ Getting Closer).</string>
+    <string name="radar_tip_2_title">Compare corners with PEAK</string>
+    <string name="radar_tip_2_body">Watch PEAK to spot the strongest corner or sofa cushion. Tap PEAK anytime to re-zero it when you step into a new room.</string>
+    <string name="radar_tip_3_title">Tap Ring Earbud when connected</string>
+    <string name="radar_tip_3_body">If a lost earbud is connected and out of everyone\'s ears, tap Ring Earbud to play a high-pitched finder chirp directly from the earbud.</string>
+
+    <string name="cd_back_to_device_list">Back to device list</string>
+    <string name="cd_radar_tips_help">Radar tips and help</string>
+
+    <string name="radar_ble_perm_unlock_title">Unlock Live BLE Signal Meter</string>
+    <string name="radar_ble_perm_needed_title">Nearby Scan Permission Needed</string>
+    <string name="radar_ble_perm_unlock_body">%1$s is connected via classic audio. Allow Nearby Bluetooth Scan so LeftCheck can also read its BLE beacon strength (still 100%% offline, zero GPS)—or use Ring Earbud below right now.</string>
+    <string name="radar_ble_perm_needed_body">Because %1$s is disconnected, LeftCheck needs Android\'s Nearby Bluetooth Scan permission to listen for its radio beacon—still 100%% offline with zero GPS.</string>
+    <string name="radar_action_allow_nearby_scan">Allow Nearby Scan</string>
+
+    <string name="radar_peak_label">PEAK: %1$d%%</string>
+    <string name="cd_radar_peak_reset">Peak signal %1$d percent. Tap to reset peak.</string>
+    <string name="radar_percent_value">%1$d%%</string>
+    <string name="radar_percent_placeholder">--</string>
+
+    <string name="radar_trend_getting_closer">▲ Getting Closer</string>
+    <string name="radar_trend_moving_away">▼ Moving Away</string>
+    <string name="radar_trend_holding_steady">• Holding Steady</string>
+    <string name="radar_trend_scanning">Scanning…</string>
+
+    <string name="radar_status_live_signal">LIVE SIGNAL</string>
+    <string name="radar_status_searching">SEARCHING</string>
+    <string name="radar_status_ring_ready">RING READY</string>
+    <string name="radar_status_scan_locked">SCAN LOCKED</string>
+    <string name="radar_status_bt_off">BLUETOOTH OFF</string>
+    <string name="radar_status_no_signal">NO SIGNAL</string>
+    <string name="radar_status_standby">STANDBY</string>
+
+    <string name="radar_zone_cold">COLD</string>
+    <string name="radar_zone_warm">WARM</string>
+    <string name="radar_zone_hot">HOT</string>
+    <string name="radar_zone_right_here">RIGHT HERE</string>
+    <string name="radar_zone_signal">SIGNAL</string>
+    <string name="radar_zone_scanning">SCANNING</string>
+    <string name="radar_zone_audio_link">AUDIO LINK</string>
+    <string name="radar_zone_out_of_range">OUT OF RANGE</string>
+    <string name="radar_zone_allow_scan">ALLOW SCAN</string>
+    <string name="radar_zone_bt_off">BT OFF</string>
+    <string name="radar_zone_idle">IDLE</string>
+
+    <string name="radar_ring_stop">Stop Ringing</string>
+    <string name="radar_ring_start_button">Ring Earbud</string>
+    <string name="radar_ring_connect_first">Connect to ring</string>
+    <string name="radar_ring_hint_connected">Finder tone plays through connected earbuds</string>
+    <string name="radar_ring_hint_disconnected">Reconnect Bluetooth audio to enable ringing</string>
+    <string name="radar_media_vol_badge">Media Vol: %1$d%%</string>
+
+    <string name="radar_low_volume_zero" formatted="false">Turn up media volume to hear the earbud (currently 0%).</string>
+    <string name="radar_low_volume_percent">Turn up media volume to hear the earbud (currently %1$d%%).</string>
+    <string name="radar_disconnected_ring_tip">Ring Earbud requires an active Bluetooth audio connection. Walk closer using Signal Radar—as soon as %1$s reconnects, Ring Earbud unlocks automatically.</string>
+
+    <string name="radar_guide_pinging_title">LISTENING FOR EARBUD CHIRP</string>
+    <string name="radar_guide_pinging_body">Playing a piercing dual-tone chirp directly through %1$s (ramps up smoothly over 2.5s, auto-stops after 45s). Quiet the room and check under cushions, pockets, and bags.</string>
+    <string name="radar_guide_cold_title">FAINT SIGNAL • SWEEP 360°</string>
+    <string name="radar_guide_cold_body" formatted="false">Turn slowly in a full circle while watching the % and trend indicator. Face the direction that shows ▲ Getting Closer, then walk forward.</string>
+    <string name="radar_guide_warm_title">WARMING UP • KEEP WALKING</string>
+    <string name="radar_guide_warm_body">Signal is strengthening! Walk a few paces forward while watching PEAK. If the trend flips to ▼ Moving Away, turn back.</string>
+    <string name="radar_guide_hot_title">VERY CLOSE • CHECK NEARBY</string>
+    <string name="radar_guide_hot_body">%1$s is likely within ~1–3 meters. Check desk surfaces, jacket pockets, couch cushions, and backpacks right around you.</string>
+    <string name="radar_guide_right_here_title">RIGHT NEXT TO YOU!</string>
+    <string name="radar_guide_right_here_body">Maximum signal strength! If %1$s is a connected earbud hidden out of sight, tap Ring Earbud above to pinpoint it by sound.</string>
+    <string name="radar_guide_tracking_title">TRACKING SIGNAL</string>
+    <string name="radar_guide_tracking_body">Move slowly and watch how the percentage and trend respond.</string>
+    <string name="radar_guide_classic_audio_title">CONNECTED OVER CLASSIC AUDIO</string>
+    <string name="radar_guide_classic_audio_body">%1$s is connected within Bluetooth range, though live BLE signal strength isn\'t broadcasting right now. Tap Ring Earbud above to play a finder chirp directly through the earbuds!</string>
+    <string name="radar_guide_searching_title">SCANNING NEARBY RADIO WAVES</string>
+    <string name="radar_guide_searching_body">Walk slowly around the room. Note: wireless earbuds inside a closed charging case usually shut off Bluetooth until the lid is opened.</string>
+    <string name="radar_guide_android11_title">ZERO-GPS PRIVACY MODE (ANDROID 11)</string>
+    <string name="radar_guide_android11_body" formatted="false">Android 11 and older require GPS Location for disconnected BLE scans. To stay 100% Zero-GPS, Signal Radar tracks live signal strength as soon as your gear connects.</string>
+    <string name="radar_guide_no_signal_title">NO NEARBY BEACON DETECTED</string>
+    <string name="radar_guide_no_signal_body">Couldn\'t hear %1$s nearby. If it\'s inside a closed charging case, powered off, or in another room, walk closer and tap Scan Again.</string>
+    <string name="radar_guide_bt_off_title">BLUETOOTH IS TURNED OFF</string>
+    <string name="radar_guide_bt_off_body">Turn on Bluetooth in Quick Settings so LeftCheck can measure nearby signal strength.</string>
+    <string name="radar_guide_perm_needed_title">SCAN PERMISSION NEEDED</string>
+    <string name="radar_guide_perm_needed_body">Tap Allow Nearby Scan above to listen for disconnected Bluetooth beacons without GPS.</string>
+    <string name="radar_guide_ready_title">SIGNAL RADAR READY</string>
+    <string name="radar_guide_ready_body">Sweep slowly to track signal changes.</string>
+    <string name="radar_action_scan_again">Scan Again</string>
+
+    <string name="radar_safety_dialog_title">EAR SAFETY CHECK</string>
+    <string name="radar_safety_dialog_warning">Make sure NO ONE is wearing either earbud or headphones in their ears before ringing.</string>
+    <string name="radar_safety_dialog_body">LeftCheck will play a piercing high-pitched finder chirp through %1$s, ramping up smoothly over 2.5 seconds (auto-stops after 45 seconds).</string>
+    <string name="radar_safety_start_ringing">Start Ringing</string>
+
+    <string name="radar_help_dialog_title">SIGNAL RADAR GUIDE</string>
+    <string name="radar_help_dialog_subtitle" formatted="false">Indoor Bluetooth finder • 100% offline, zero GPS</string>
+    <string name="radar_help_step_1_title">Sweep 360° &amp; watch Getting Closer</string>
+    <string name="radar_help_step_1_body" formatted="false">Your body absorbs 2.4 GHz Bluetooth waves. Stand still and rotate 360° slowly—walk in the direction where the % climbs and ▲ Getting Closer lights up.</string>
+    <string name="radar_help_step_2_title">Use PEAK &amp; check open cases</string>
+    <string name="radar_help_step_2_body">Tap PEAK anytime to reset your high-water mark in a new room. Note that sealed charging cases usually turn off Bluetooth radios until opened.</string>
+    <string name="radar_help_step_3_title">Pinpoint with Ring Earbud</string>
+    <string name="radar_help_step_3_body">When a lost earbud is connected under a pillow, pocket, or seat, confirm nobody is wearing it and tap Ring Earbud to play a high-pitched chirp from the earbud.</string>
+
+    <!-- How It Works Tab -->
+    <string name="how_it_works_title">How It Works</string>
+    <string name="how_it_works_subtitle">Simple, offline protection that alerts you before you leave your gear behind.</string>
+    <string name="guide_step_1_title">Silent Disconnect Watch</string>
+    <string name="guide_step_1_body">The moment your earbuds, watch, or car Bluetooth disconnects, LeftCheck quietly starts watching—no annoying alarm right at your desk.</string>
+    <string name="guide_step_2_title">Walking Check • Zero GPS</string>
+    <string name="guide_step_2_body">Without using GPS or internet, LeftCheck senses whether you actually walk away after disconnecting rather than just setting an item down.</string>
+    <string name="guide_step_3_title">Tailored Distance Alerts</string>
+    <string name="guide_step_3_intro">Each gear type uses a walking distance tuned to real life:</string>
+    <string name="guide_profile_car_title">Car (Instant on disconnect)</string>
+    <string name="guide_profile_car_desc">Sends your exit checklist reminder (wallet, bag, charger) the moment your car Bluetooth disconnects—no walking delay.</string>
+    <string name="guide_profile_earbuds_title">Earbuds &amp; Gear (~15 m / ~90 m)</string>
+    <string name="guide_profile_earbuds_desc">Sends a gentle silent check with a \'With Me\' button at ~15 m, followed by an urgent vibrating alert if you keep walking to ~90 m.</string>
+    <string name="guide_profile_watch_title">Smartwatch (~20 m / ~95 m)</string>
+    <string name="guide_profile_watch_desc">Gives wider indoor tolerance so leaving your watch on a charger in another room won\'t trigger false alerts.</string>
+    <string name="guide_intensity_card_title">Alert Intensity Levels (Lv.1 – Lv.3)</string>
+    <string name="guide_intensity_card_intro">Tap the Lv.1–Lv.3 badge on any protected device card on Home to set its vibration strength:</string>
+    <string name="guide_intensity_lv1_desc">1 strong vibration pulse on urgent alert — built for normal everyday carry.</string>
+    <string name="guide_intensity_lv2_desc">2 strong vibration pulses on urgent alert — easier to feel through coats or jeans.</string>
+    <string name="guide_intensity_lv3_desc">3 strong vibration pulses + an extra \'Everything with you?\' check ~220 m later for extra peace of mind.</string>
+    <string name="guide_step_4_title">Transit &amp; Auto-Reconnect Smarts</string>
+    <string name="guide_step_4_body">False alerts pause while you ride in a bus or train, watching stops the instant your device reconnects, and unanswered checks escalate automatically if you drive away.</string>
+    <string name="guide_step_5_title">Signal Radar &amp; Audio Ping</string>
+    <string name="guide_step_5_body">Dropped an earbud or watch nearby? Open the Radar tab to track live signal strength and peak direction—or play a safety-confirmed finder tone through connected earbuds to pinpoint them by sound.</string>
+    <string name="guide_pill_offline" formatted="false">100% Offline</string>
+    <string name="guide_pill_no_gps">No GPS</string>
+    <string name="guide_pill_low_battery">Low Battery</string>
+    <string name="guide_privacy_summary_body">LeftCheck stays completely idle until a protected Bluetooth device disconnects, keeping battery use minimal and all data on your phone.</string>
+
+    <!-- Notifications & Background Monitoring -->
+    <string name="notif_channel_silent_name">Silent Disconnect Alerts</string>
+    <string name="notif_channel_silent_desc">Gentle check-ins when protected Bluetooth gear disconnects</string>
+    <string name="notif_channel_urgent_name">Urgent Disconnect Alerts</string>
+    <string name="notif_channel_urgent_desc">Urgent alerts when protected gear may be left behind</string>
+    <string name="notif_channel_service_name">LeftCheck Active Watch</string>
+    <string name="notif_channel_service_desc">Ongoing status while keeping watch after a disconnect</string>
+
+    <string name="notif_action_with_me">With Me</string>
+    <string name="notif_tier1_title">%1$s disconnected</string>
+    <string name="notif_tier1_body">Still with you? Tap \'With Me\' to confirm, or we\'ll alert you if you move away.</string>
+    <string name="notif_tier2_title">Left behind? Check %1$s</string>
+    <string name="notif_tier2_body_vehicle_entered">%1$s may have been left behind before getting in a vehicle.</string>
+    <string name="notif_tier2_body_car_connected">%1$s is still disconnected as you got in your car. Did you leave it behind?</string>
+    <string name="notif_tier2_body_walked_further">%1$s is still disconnected after walking further.</string>
+    <string name="notif_tier2_body_unacknowledged">%1$s is still disconnected. Did you leave it behind?</string>
+    <string name="notif_tier2_body_timeout_final">%1$s is still disconnected — final reminder before watch ends.</string>
+    <string name="notif_tier3_title">Everything with you?</string>
+    <string name="notif_tier3_body">Final check for %1$s — make sure nothing was left behind.</string>
+    <string name="notif_service_title">LeftCheck Active</string>
+    <string name="notif_service_body">Watching %1$d item(s) after disconnect</string>
 </resources>

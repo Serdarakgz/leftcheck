@@ -1,6 +1,7 @@
 package com.example.bluetoothapp.ui
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.bluetoothapp.R
@@ -26,21 +28,35 @@ import com.example.bluetoothapp.ui.theme.ComicStandbyBadgeSlate
 import com.example.bluetoothapp.ui.theme.OnComicGold
 import java.util.Locale
 
-const val DEFAULT_CAR_CHECKLIST =
-    "Check wallet, bag, and phone charger before leaving your car."
 const val MAX_CAR_CHECKLIST_LENGTH = 200
 
 data class GearCategoryOption(
     val key: String,
-    val label: String,
+    @param:StringRes val labelRes: Int,
     @param:DrawableRes val iconRes: Int,
 )
 
 val GEAR_CATEGORY_OPTIONS = listOf(
-    GearCategoryOption(key = "EARBUDS", label = "Earbuds", iconRes = R.drawable.ic_gear_earbuds),
-    GearCategoryOption(key = "WATCH", label = "Watch", iconRes = R.drawable.ic_gear_watch),
-    GearCategoryOption(key = "CAR", label = "Car", iconRes = R.drawable.ic_gear_car),
-    GearCategoryOption(key = "OTHER", label = "Other", iconRes = R.drawable.ic_gear_other),
+    GearCategoryOption(
+        key = "EARBUDS",
+        labelRes = R.string.gear_category_earbuds,
+        iconRes = R.drawable.ic_gear_earbuds,
+    ),
+    GearCategoryOption(
+        key = "WATCH",
+        labelRes = R.string.gear_category_watch,
+        iconRes = R.drawable.ic_gear_watch,
+    ),
+    GearCategoryOption(
+        key = "CAR",
+        labelRes = R.string.gear_category_car,
+        iconRes = R.drawable.ic_gear_car,
+    ),
+    GearCategoryOption(
+        key = "OTHER",
+        labelRes = R.string.gear_category_other,
+        iconRes = R.drawable.ic_gear_other,
+    ),
 )
 
 @DrawableRes
@@ -54,15 +70,28 @@ fun gearIconRes(deviceType: String): Int {
     }
 }
 
-fun gearCategoryLabel(deviceType: String): String {
-    return GEAR_CATEGORY_OPTIONS.firstOrNull { it.key == deviceType }?.label ?: "Other"
+@StringRes
+fun gearCategoryLabelRes(deviceType: String): Int {
+    return GEAR_CATEGORY_OPTIONS.firstOrNull { it.key == deviceType }?.labelRes
+        ?: R.string.gear_category_other
 }
 
-fun protectionModeLabel(deviceType: String): String {
+@Composable
+fun gearCategoryLabel(deviceType: String): String {
+    return stringResource(gearCategoryLabelRes(deviceType))
+}
+
+@StringRes
+fun protectionModeLabelRes(deviceType: String): Int {
     return when (deviceType) {
-        "CAR" -> "Instant exit checklist the moment your car disconnects"
-        else -> "Smart separation guard • Gentle check first, urgent alert if left behind"
+        "CAR" -> R.string.protection_mode_car
+        else -> R.string.protection_mode_default
     }
+}
+
+@Composable
+fun protectionModeLabel(deviceType: String): String {
+    return stringResource(protectionModeLabelRes(deviceType))
 }
 
 fun inferGearCategory(deviceName: String): String {

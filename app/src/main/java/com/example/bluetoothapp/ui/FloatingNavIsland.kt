@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -97,21 +98,21 @@ fun FloatingNavIsland(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 ComicNavIslandTabPill(
-                    label = "Home",
+                    label = stringResource(R.string.nav_home),
                     iconRes = R.drawable.ic_nav_home,
                     selected = selectedTab == LeftCheckTab.HOME,
                     badgeCount = armedCount.takeIf { it > 0 },
                     onClick = { onSelectTab(LeftCheckTab.HOME) },
                 )
                 ComicNavIslandTabPill(
-                    label = "Radar",
+                    label = stringResource(R.string.nav_radar),
                     iconRes = R.drawable.ic_nav_radar,
                     selected = selectedTab == LeftCheckTab.RADAR,
                     badgeCount = null,
                     onClick = { onSelectTab(LeftCheckTab.RADAR) },
                 )
                 ComicNavIslandTabPill(
-                    label = "How It Works",
+                    label = stringResource(R.string.nav_how_it_works),
                     iconRes = R.drawable.ic_nav_guide,
                     selected = selectedTab == LeftCheckTab.HOW_IT_WORKS,
                     badgeCount = null,

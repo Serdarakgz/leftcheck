@@ -19,6 +19,7 @@ import android.os.Looper
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -74,6 +75,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -379,6 +381,7 @@ private fun RadarTargetPickerView(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "radar_picker_header") {
+            val howRadarWorksCd = stringResource(R.string.cd_how_radar_works)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -388,14 +391,14 @@ private fun RadarTargetPickerView(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Signal Radar",
+                        text = stringResource(R.string.radar_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.ExtraBold,
                         color = ComicPaperWhite,
                     )
                     Spacer(modifier = Modifier.height(3.dp))
                     Text(
-                        text = "Find dropped earbuds or watches nearby without GPS.",
+                        text = stringResource(R.string.radar_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = ComicSteelBlueGray,
                     )
@@ -409,7 +412,7 @@ private fun RadarTargetPickerView(
                     shadowOffset = 2.dp,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 9.dp),
                     modifier = Modifier.semantics {
-                        contentDescription = "How Signal Radar works"
+                        contentDescription = howRadarWorksCd
                     },
                 ) {
                     Icon(
@@ -433,14 +436,14 @@ private fun RadarTargetPickerView(
                             .padding(18.dp),
                     ) {
                         Text(
-                            text = "Nearby Devices Permission Needed",
+                            text = stringResource(R.string.nearby_permission_needed_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
                             color = ComicPaperWhite,
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Allow Bluetooth access so LeftCheck can list your earbuds, headphones, and watches for indoor signal tracking.",
+                            text = stringResource(R.string.radar_bt_permission_body),
                             style = MaterialTheme.typography.bodyMedium,
                             color = ComicSteelBlueGray,
                         )
@@ -451,7 +454,7 @@ private fun RadarTargetPickerView(
                             contentColor = OnComicGold,
                         ) {
                             Text(
-                                text = "Grant Permissions",
+                                text = stringResource(R.string.action_grant_permissions),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.ExtraBold,
                             )
@@ -471,14 +474,14 @@ private fun RadarTargetPickerView(
                             .padding(18.dp),
                     ) {
                         Text(
-                            text = "No Portable Bluetooth Gear Found",
+                            text = stringResource(R.string.radar_no_gear_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
                             color = ComicPaperWhite,
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Pair your earbuds, headphones, or smartwatch in Bluetooth settings, then tap Refresh. Car audio systems are automatically hidden here.",
+                            text = stringResource(R.string.radar_no_gear_body),
                             style = MaterialTheme.typography.bodyMedium,
                             color = ComicSteelBlueGray,
                         )
@@ -495,7 +498,7 @@ private fun RadarTargetPickerView(
                             )
                             Spacer(modifier = Modifier.width(7.dp))
                             Text(
-                                text = "Refresh",
+                                text = stringResource(R.string.action_refresh),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.ExtraBold,
                             )
@@ -506,7 +509,7 @@ private fun RadarTargetPickerView(
         } else {
             item(key = "radar_connected_header") {
                 RadarPickerSectionHeader(
-                    title = "CONNECTED NOW",
+                    title = stringResource(R.string.section_connected_now),
                     count = connectedCandidates.size,
                     isConnectedSection = true,
                     modifier = Modifier.padding(top = 4.dp),
@@ -520,7 +523,7 @@ private fun RadarTargetPickerView(
                         innerBorderColor = ComicInnerBevel,
                     ) {
                         Text(
-                            text = "No earbuds or watches connected right now. You can still scan nearby paired gear below.",
+                            text = stringResource(R.string.radar_no_connected_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = ComicSteelBlueGray,
                             modifier = Modifier
@@ -544,7 +547,7 @@ private fun RadarTargetPickerView(
             if (disconnectedCandidates.isNotEmpty()) {
                 item(key = "radar_paired_header") {
                     RadarPickerSectionHeader(
-                        title = "PREVIOUSLY PAIRED",
+                        title = stringResource(R.string.section_previously_paired),
                         count = disconnectedCandidates.size,
                         isConnectedSection = false,
                         modifier = Modifier.padding(top = 8.dp),
@@ -665,7 +668,7 @@ private fun RadarCandidateCard(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Connected • Signal & Ring ready",
+                            text = stringResource(R.string.radar_candidate_connected_status),
                             style = MaterialTheme.typography.bodySmall,
                             color = ComicEmerald,
                             fontWeight = FontWeight.Bold,
@@ -675,7 +678,7 @@ private fun RadarCandidateCard(
                     }
                 } else {
                     Text(
-                        text = "Disconnected • Nearby BLE scan",
+                        text = stringResource(R.string.radar_candidate_disconnected_status),
                         style = MaterialTheme.typography.bodySmall,
                         color = ComicSteelBlueGray,
                         maxLines = 1,
@@ -693,7 +696,11 @@ private fun RadarCandidateCard(
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
             ) {
                 Text(
-                    text = if (candidate.isConnected) "Locate" else "Scan",
+                    text = if (candidate.isConnected) {
+                        stringResource(R.string.radar_action_locate)
+                    } else {
+                        stringResource(R.string.radar_action_scan)
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
@@ -719,7 +726,7 @@ private fun RadarQuickTipsCard(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = "HOW TO FIND YOUR GEAR",
+                text = stringResource(R.string.radar_quick_tips_header),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.ExtraBold,
                 color = ComicGold,
@@ -727,18 +734,18 @@ private fun RadarQuickTipsCard(
 
             RadarMiniStepRow(
                 number = "1",
-                title = "Sweep 360° slowly & follow the trend",
-                body = "Your body blocks Bluetooth radio waves. Turn slowly in a circle and walk toward the direction where the % climbs (▲ Getting Closer).",
+                title = stringResource(R.string.radar_tip_1_title),
+                body = stringResource(R.string.radar_tip_1_body),
             )
             RadarMiniStepRow(
                 number = "2",
-                title = "Compare corners with PEAK",
-                body = "Watch PEAK to spot the strongest corner or sofa cushion. Tap PEAK anytime to re-zero it when you step into a new room.",
+                title = stringResource(R.string.radar_tip_2_title),
+                body = stringResource(R.string.radar_tip_2_body),
             )
             RadarMiniStepRow(
                 number = "3",
-                title = "Tap Ring Earbud when connected",
-                body = "If a lost earbud is connected and out of everyone's ears, tap Ring Earbud to play a high-pitched finder chirp directly from the earbud.",
+                title = stringResource(R.string.radar_tip_3_title),
+                body = stringResource(R.string.radar_tip_3_body),
             )
         }
     }
@@ -1222,6 +1229,8 @@ private fun ActiveRadarTrackerView(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "active_radar_top_bar") {
+            val backToListCd = stringResource(R.string.cd_back_to_device_list)
+            val radarTipsCd = stringResource(R.string.cd_radar_tips_help)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1240,7 +1249,7 @@ private fun ActiveRadarTrackerView(
                     shadowOffset = 2.dp,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 9.dp),
                     modifier = Modifier.semantics {
-                        contentDescription = "Back to device list"
+                        contentDescription = backToListCd
                     },
                 ) {
                     Icon(
@@ -1271,7 +1280,7 @@ private fun ActiveRadarTrackerView(
                     shadowOffset = 2.dp,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 9.dp),
                     modifier = Modifier.semantics {
-                        contentDescription = "Radar tips and help"
+                        contentDescription = radarTipsCd
                     },
                 ) {
                     Icon(
@@ -1303,9 +1312,9 @@ private fun ActiveRadarTrackerView(
                     ) {
                         Text(
                             text = if (isConnectedFallback) {
-                                "Unlock Live BLE Signal Meter"
+                                stringResource(R.string.radar_ble_perm_unlock_title)
                             } else {
-                                "Nearby Scan Permission Needed"
+                                stringResource(R.string.radar_ble_perm_needed_title)
                             },
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.ExtraBold,
@@ -1314,9 +1323,9 @@ private fun ActiveRadarTrackerView(
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = if (isConnectedFallback) {
-                                "${target.name} is connected via classic audio. Allow Nearby Bluetooth Scan so LeftCheck can also read its BLE beacon strength (still 100% offline, zero GPS)—or use Ring Earbud below right now."
+                                stringResource(R.string.radar_ble_perm_unlock_body, target.name)
                             } else {
-                                "Because ${target.name} is disconnected, LeftCheck needs Android's Nearby Bluetooth Scan permission to listen for its radio beacon—still 100% offline with zero GPS."
+                                stringResource(R.string.radar_ble_perm_needed_body, target.name)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = ComicPaperWhite,
@@ -1332,7 +1341,7 @@ private fun ActiveRadarTrackerView(
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 9.dp),
                         ) {
                             Text(
-                                text = "Allow Nearby Scan",
+                                text = stringResource(R.string.radar_action_allow_nearby_scan),
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.ExtraBold,
                             )
@@ -1343,6 +1352,7 @@ private fun ActiveRadarTrackerView(
         }
 
         item(key = "active_radar_dial_card") {
+            val peakResetCd = stringResource(R.string.cd_radar_peak_reset, readingState.peakPercent)
             ComicPanelCard(
                 modifier = Modifier.fillMaxWidth(),
                 innerBorderColor = ComicInnerBevel,
@@ -1371,8 +1381,7 @@ private fun ActiveRadarTrackerView(
                             color = ComicChecklistInset,
                             border = BorderStroke(1.5.dp, ComicInkOutline),
                             modifier = Modifier.semantics {
-                                contentDescription =
-                                    "Peak signal ${readingState.peakPercent} percent. Tap to reset peak."
+                                contentDescription = peakResetCd
                             },
                         ) {
                             Row(
@@ -1380,7 +1389,7 @@ private fun ActiveRadarTrackerView(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
-                                    text = "PEAK: ${readingState.peakPercent}%",
+                                    text = stringResource(R.string.radar_peak_label, readingState.peakPercent),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = ComicGold,
@@ -1433,9 +1442,9 @@ private fun ActiveRadarTrackerView(
                 ) {
                     Text(
                         text = if (mediaVolumePercent <= 0) {
-                            "Turn up media volume to hear the earbud (currently 0%)."
+                            stringResource(R.string.radar_low_volume_zero)
                         } else {
-                            "Turn up media volume to hear the earbud (currently $mediaVolumePercent%)."
+                            stringResource(R.string.radar_low_volume_percent, mediaVolumePercent)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
@@ -1456,7 +1465,7 @@ private fun ActiveRadarTrackerView(
                     borderColor = ComicGold,
                 ) {
                     Text(
-                        text = "Ring Earbud requires an active Bluetooth audio connection. Walk closer using Signal Radar—as soon as ${target.name} reconnects, Ring Earbud unlocks automatically.",
+                        text = stringResource(R.string.radar_disconnected_ring_tip, target.name),
                         style = MaterialTheme.typography.bodySmall,
                         color = ComicPaperWhite,
                         modifier = Modifier
@@ -1486,24 +1495,24 @@ private fun RadarTrendPill(
     val (label, containerColor, contentColor) = if (reading.status == RadarStatus.LIVE_SIGNAL) {
         when (reading.trend) {
             SignalTrend.GETTING_CLOSER -> Triple(
-                "▲ Getting Closer",
+                stringResource(R.string.radar_trend_getting_closer),
                 ComicEmerald,
                 OnComicEmerald,
             )
             SignalTrend.MOVING_AWAY -> Triple(
-                "▼ Moving Away",
+                stringResource(R.string.radar_trend_moving_away),
                 ComicOrange,
                 OnComicOrange,
             )
             SignalTrend.STEADY, SignalTrend.NONE -> Triple(
-                "• Holding Steady",
+                stringResource(R.string.radar_trend_holding_steady),
                 ComicElevatedSlate,
                 ComicSteelBlueGray,
             )
         }
     } else {
         Triple(
-            "Scanning...",
+            stringResource(R.string.radar_trend_scanning),
             ComicElevatedSlate,
             ComicSteelBlueGray,
         )
@@ -1557,9 +1566,9 @@ private fun EarbudRingControlSection(
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = when {
-                    isRinging -> "Stop Ringing"
-                    isTargetConnected -> "Ring Earbud"
-                    else -> "Connect to ring"
+                    isRinging -> stringResource(R.string.radar_ring_stop)
+                    isTargetConnected -> stringResource(R.string.radar_ring_start_button)
+                    else -> stringResource(R.string.radar_ring_connect_first)
                 },
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.ExtraBold,
@@ -1577,9 +1586,9 @@ private fun EarbudRingControlSection(
         ) {
             Text(
                 text = if (isTargetConnected) {
-                    "Finder tone plays through connected earbuds"
+                    stringResource(R.string.radar_ring_hint_connected)
                 } else {
-                    "Reconnect Bluetooth audio to enable ringing"
+                    stringResource(R.string.radar_ring_hint_disconnected)
                 },
                 style = MaterialTheme.typography.labelSmall,
                 color = ComicSteelBlueGray,
@@ -1591,7 +1600,7 @@ private fun EarbudRingControlSection(
             )
 
             ComicBadgePill(
-                text = "Media Vol: $mediaVolumePercent%",
+                text = stringResource(R.string.radar_media_vol_badge, mediaVolumePercent),
                 containerColor = if (isLowVolume) ComicOrangeContainer else ComicElevatedSlate,
                 contentColor = if (isLowVolume) ComicGold else ComicPaperWhite,
                 borderColor = if (isLowVolume) ComicOrange else ComicInkOutline,
@@ -1606,18 +1615,18 @@ private fun RadarStatusBadgePill(
     status: RadarStatus,
     modifier: Modifier = Modifier,
 ) {
-    val (label, bg, fg) = when (status) {
-        RadarStatus.LIVE_SIGNAL -> Triple("LIVE SIGNAL", ComicEmerald, OnComicEmerald)
-        RadarStatus.SEARCHING -> Triple("SEARCHING", ComicGold, OnComicGold)
-        RadarStatus.CONNECTED_NO_RSSI -> Triple("RING READY", ComicOrange, OnComicOrange)
-        RadarStatus.PERMISSION_REQUIRED -> Triple("SCAN LOCKED", ComicGold, OnComicGold)
-        RadarStatus.BLUETOOTH_DISABLED -> Triple("BLUETOOTH OFF", ComicCrimson, Color.White)
-        RadarStatus.NO_SIGNAL -> Triple("NO SIGNAL", ComicElevatedSlate, ComicSteelBlueGray)
-        RadarStatus.IDLE -> Triple("STANDBY", ComicElevatedSlate, ComicSteelBlueGray)
+    val (labelRes, bg, fg) = when (status) {
+        RadarStatus.LIVE_SIGNAL -> Triple(R.string.radar_status_live_signal, ComicEmerald, OnComicEmerald)
+        RadarStatus.SEARCHING -> Triple(R.string.radar_status_searching, ComicGold, OnComicGold)
+        RadarStatus.CONNECTED_NO_RSSI -> Triple(R.string.radar_status_ring_ready, ComicOrange, OnComicOrange)
+        RadarStatus.PERMISSION_REQUIRED -> Triple(R.string.radar_status_scan_locked, ComicGold, OnComicGold)
+        RadarStatus.BLUETOOTH_DISABLED -> Triple(R.string.radar_status_bt_off, ComicCrimson, Color.White)
+        RadarStatus.NO_SIGNAL -> Triple(R.string.radar_status_no_signal, ComicElevatedSlate, ComicSteelBlueGray)
+        RadarStatus.IDLE -> Triple(R.string.radar_status_standby, ComicElevatedSlate, ComicSteelBlueGray)
     }
 
     ComicBadgePill(
-        text = label,
+        text = stringResource(labelRes),
         containerColor = bg,
         contentColor = fg,
         leadingDotColor = if (status == RadarStatus.LIVE_SIGNAL) OnComicEmerald else null,
@@ -1787,14 +1796,18 @@ private fun ComicRadarDial(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        text = if (showNumericReading) "${reading.proximityPercent}%" else "--",
+                        text = if (showNumericReading) {
+                            stringResource(R.string.radar_percent_value, reading.proximityPercent)
+                        } else {
+                            stringResource(R.string.radar_percent_placeholder)
+                        },
                         style = MaterialTheme.typography.headlineLarge,
                         fontWeight = FontWeight.ExtraBold,
                         color = ComicPaperWhite,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     ComicBadgePill(
-                        text = zoneBadgeLabel(reading),
+                        text = stringResource(zoneBadgeLabelRes(reading)),
                         containerColor = zoneAccentColor,
                         contentColor = onColorForZone(reading.zone, reading.status),
                     )
@@ -1838,22 +1851,23 @@ private fun onColorForZone(
     }
 }
 
-private fun zoneBadgeLabel(reading: RadarReadingState): String {
+@StringRes
+private fun zoneBadgeLabelRes(reading: RadarReadingState): Int {
     return when (reading.status) {
         RadarStatus.LIVE_SIGNAL -> when (reading.zone) {
-            ProximityZone.COLD -> "COLD"
-            ProximityZone.WARM -> "WARM"
-            ProximityZone.HOT -> "HOT"
-            ProximityZone.RIGHT_HERE -> "RIGHT HERE"
-            ProximityZone.NONE -> "SIGNAL"
+            ProximityZone.COLD -> R.string.radar_zone_cold
+            ProximityZone.WARM -> R.string.radar_zone_warm
+            ProximityZone.HOT -> R.string.radar_zone_hot
+            ProximityZone.RIGHT_HERE -> R.string.radar_zone_right_here
+            ProximityZone.NONE -> R.string.radar_zone_signal
         }
 
-        RadarStatus.SEARCHING -> "SCANNING"
-        RadarStatus.CONNECTED_NO_RSSI -> "AUDIO LINK"
-        RadarStatus.NO_SIGNAL -> "OUT OF RANGE"
-        RadarStatus.PERMISSION_REQUIRED -> "ALLOW SCAN"
-        RadarStatus.BLUETOOTH_DISABLED -> "BT OFF"
-        RadarStatus.IDLE -> "IDLE"
+        RadarStatus.SEARCHING -> R.string.radar_zone_scanning
+        RadarStatus.CONNECTED_NO_RSSI -> R.string.radar_zone_audio_link
+        RadarStatus.NO_SIGNAL -> R.string.radar_zone_out_of_range
+        RadarStatus.PERMISSION_REQUIRED -> R.string.radar_zone_allow_scan
+        RadarStatus.BLUETOOTH_DISABLED -> R.string.radar_zone_bt_off
+        RadarStatus.IDLE -> R.string.radar_zone_idle
     }
 }
 
@@ -1867,67 +1881,67 @@ private fun RadarContextualGuidanceCard(
 ) {
     val (headline, message) = when {
         isPinging -> {
-            "LISTENING FOR EARBUD CHIRP" to
-                "Playing a piercing dual-tone chirp directly through $targetName (ramps up smoothly over 2.5s, auto-stops after 45s). Quiet the room and check under cushions, pockets, and bags."
+            stringResource(R.string.radar_guide_pinging_title) to
+                stringResource(R.string.radar_guide_pinging_body, targetName)
         }
 
         reading.status == RadarStatus.LIVE_SIGNAL -> {
             when (reading.zone) {
                 ProximityZone.COLD ->
-                    "FAINT SIGNAL • SWEEP 360°" to
-                        "Turn slowly in a full circle while watching the % and trend indicator. Face the direction that shows ▲ Getting Closer, then walk forward."
+                    stringResource(R.string.radar_guide_cold_title) to
+                        stringResource(R.string.radar_guide_cold_body)
 
                 ProximityZone.WARM ->
-                    "WARMING UP • KEEP WALKING" to
-                        "Signal is strengthening! Walk a few paces forward while watching PEAK. If the trend flips to ▼ Moving Away, turn back."
+                    stringResource(R.string.radar_guide_warm_title) to
+                        stringResource(R.string.radar_guide_warm_body)
 
                 ProximityZone.HOT ->
-                    "VERY CLOSE • CHECK NEARBY" to
-                        "$targetName is likely within ~1–3 meters. Check desk surfaces, jacket pockets, couch cushions, and backpacks right around you."
+                    stringResource(R.string.radar_guide_hot_title) to
+                        stringResource(R.string.radar_guide_hot_body, targetName)
 
                 ProximityZone.RIGHT_HERE ->
-                    "RIGHT NEXT TO YOU!" to
-                        "Maximum signal strength! If $targetName is a connected earbud hidden out of sight, tap Ring Earbud above to pinpoint it by sound."
+                    stringResource(R.string.radar_guide_right_here_title) to
+                        stringResource(R.string.radar_guide_right_here_body, targetName)
 
                 ProximityZone.NONE ->
-                    "TRACKING SIGNAL" to
-                        "Move slowly and watch how the percentage and trend respond."
+                    stringResource(R.string.radar_guide_tracking_title) to
+                        stringResource(R.string.radar_guide_tracking_body)
             }
         }
 
         reading.status == RadarStatus.CONNECTED_NO_RSSI -> {
-            "CONNECTED OVER CLASSIC AUDIO" to
-                "$targetName is connected within Bluetooth range, though live BLE signal strength isn't broadcasting right now. Tap Ring Earbud above to play a finder chirp directly through the earbuds!"
+            stringResource(R.string.radar_guide_classic_audio_title) to
+                stringResource(R.string.radar_guide_classic_audio_body, targetName)
         }
 
         reading.status == RadarStatus.SEARCHING -> {
-            "SCANNING NEARBY RADIO WAVES" to
-                "Walk slowly around the room. Note: wireless earbuds inside a closed charging case usually shut off Bluetooth until the lid is opened."
+            stringResource(R.string.radar_guide_searching_title) to
+                stringResource(R.string.radar_guide_searching_body)
         }
 
         reading.status == RadarStatus.NO_SIGNAL -> {
             if (reading.sourceLabel == SignalRadarEngine.SOURCE_ANDROID_11_ZERO_GPS) {
-                "ZERO-GPS PRIVACY MODE (ANDROID 11)" to
-                    "Android 11 and older require GPS Location for disconnected BLE scans. To stay 100% Zero-GPS, Signal Radar tracks live signal strength as soon as your gear connects."
+                stringResource(R.string.radar_guide_android11_title) to
+                    stringResource(R.string.radar_guide_android11_body)
             } else {
-                "NO NEARBY BEACON DETECTED" to
-                    "Couldn't hear $targetName nearby. If it's inside a closed charging case, powered off, or in another room, walk closer and tap Scan Again."
+                stringResource(R.string.radar_guide_no_signal_title) to
+                    stringResource(R.string.radar_guide_no_signal_body, targetName)
             }
         }
 
         reading.status == RadarStatus.BLUETOOTH_DISABLED -> {
-            "BLUETOOTH IS TURNED OFF" to
-                "Turn on Bluetooth in Quick Settings so LeftCheck can measure nearby signal strength."
+            stringResource(R.string.radar_guide_bt_off_title) to
+                stringResource(R.string.radar_guide_bt_off_body)
         }
 
         reading.status == RadarStatus.PERMISSION_REQUIRED -> {
-            "SCAN PERMISSION NEEDED" to
-                "Tap Allow Nearby Scan above to listen for disconnected Bluetooth beacons without GPS."
+            stringResource(R.string.radar_guide_perm_needed_title) to
+                stringResource(R.string.radar_guide_perm_needed_body)
         }
 
         else -> {
-            "SIGNAL RADAR READY" to
-                "Sweep slowly to track signal changes."
+            stringResource(R.string.radar_guide_ready_title) to
+                stringResource(R.string.radar_guide_ready_body)
         }
     }
 
@@ -1971,7 +1985,7 @@ private fun RadarContextualGuidanceCard(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Scan Again",
+                        text = stringResource(R.string.radar_action_scan_again),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
                     )
@@ -2021,7 +2035,7 @@ private fun AudioPingSafetyDialog(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "EAR SAFETY CHECK",
+                            text = stringResource(R.string.radar_safety_dialog_title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.ExtraBold,
                             color = ComicGold,
@@ -2039,14 +2053,14 @@ private fun AudioPingSafetyDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "Make sure NO ONE is wearing either earbud or headphones in their ears before ringing.",
+                    text = stringResource(R.string.radar_safety_dialog_warning),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = ComicPaperWhite,
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "LeftCheck will play a piercing high-pitched finder chirp through $deviceName, ramping up smoothly over 2.5 seconds (auto-stops after 45 seconds).",
+                    text = stringResource(R.string.radar_safety_dialog_body, deviceName),
                     style = MaterialTheme.typography.bodySmall,
                     color = ComicSteelBlueGray,
                 )
@@ -2066,7 +2080,7 @@ private fun AudioPingSafetyDialog(
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp),
                     ) {
                         Text(
-                            text = "Cancel",
+                            text = stringResource(R.string.action_cancel),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.ExtraBold,
                         )
@@ -2086,7 +2100,7 @@ private fun AudioPingSafetyDialog(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Start Ringing",
+                            text = stringResource(R.string.radar_safety_start_ringing),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.ExtraBold,
                             maxLines = 1,
@@ -2120,14 +2134,14 @@ private fun RadarGuideDialog(
                     .padding(20.dp),
             ) {
                 Text(
-                    text = "SIGNAL RADAR GUIDE",
+                    text = stringResource(R.string.radar_help_dialog_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = ComicGold,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Indoor Bluetooth finder • 100% offline, zero GPS",
+                    text = stringResource(R.string.radar_help_dialog_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = ComicSteelBlueGray,
                 )
@@ -2139,18 +2153,18 @@ private fun RadarGuideDialog(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     RadarMiniStepRow(
                         number = "1",
-                        title = "Sweep 360° & watch Getting Closer",
-                        body = "Your body absorbs 2.4 GHz Bluetooth waves. Stand still and rotate 360° slowly—walk in the direction where the % climbs and ▲ Getting Closer lights up.",
+                        title = stringResource(R.string.radar_help_step_1_title),
+                        body = stringResource(R.string.radar_help_step_1_body),
                     )
                     RadarMiniStepRow(
                         number = "2",
-                        title = "Use PEAK & check open cases",
-                        body = "Tap PEAK anytime to reset your high-water mark in a new room. Note that sealed charging cases usually turn off Bluetooth radios until opened.",
+                        title = stringResource(R.string.radar_help_step_2_title),
+                        body = stringResource(R.string.radar_help_step_2_body),
                     )
                     RadarMiniStepRow(
                         number = "3",
-                        title = "Pinpoint with Ring Earbud",
-                        body = "When a lost earbud is connected under a pillow, pocket, or seat, confirm nobody is wearing it and tap Ring Earbud to play a high-pitched chirp from the earbud.",
+                        title = stringResource(R.string.radar_help_step_3_title),
+                        body = stringResource(R.string.radar_help_step_3_body),
                     )
                 }
 
@@ -2168,7 +2182,7 @@ private fun RadarGuideDialog(
                         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 9.dp),
                     ) {
                         Text(
-                            text = "Got It",
+                            text = stringResource(R.string.action_got_it),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.ExtraBold,
                         )
@@ -2268,7 +2282,7 @@ private fun ComicActiveRadarPreview() {
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             ComicBadgePill(
-                                text = "PEAK: 88% ↺",
+                                text = "${stringResource(R.string.radar_peak_label, 88)} ↺",
                                 containerColor = ComicChecklistInset,
                                 contentColor = ComicGold,
                                 contentPadding = PaddingValues(horizontal = 11.dp, vertical = 6.dp),

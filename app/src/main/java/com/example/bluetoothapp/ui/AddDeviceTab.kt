@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -73,6 +74,7 @@ fun AddDeviceTab(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "add_tab_header") {
+            val backToHomeCd = stringResource(R.string.cd_back_to_home)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -88,7 +90,7 @@ fun AddDeviceTab(
                         shadowOffset = 2.dp,
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 9.dp),
                         modifier = Modifier.semantics {
-                            contentDescription = "Back to Home"
+                            contentDescription = backToHomeCd
                         },
                     ) {
                         Icon(
@@ -102,14 +104,14 @@ fun AddDeviceTab(
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Add Device",
+                        text = stringResource(R.string.add_device_title),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.ExtraBold,
                         color = ComicPaperWhite,
                     )
                     Spacer(modifier = Modifier.height(3.dp))
                     Text(
-                        text = "Choose Bluetooth gear to protect automatically.",
+                        text = stringResource(R.string.add_device_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
                         color = ComicSteelBlueGray,
                     )
@@ -120,18 +122,18 @@ fun AddDeviceTab(
         if (!hasBluetoothPermission) {
             item(key = "bluetooth_permission_prompt") {
                 RosterEmptyOrPermissionComicCard(
-                    title = "Nearby Devices Permission Needed",
-                    subtitle = "Allow Bluetooth access so LeftCheck can list your connected and paired gear.",
-                    actionLabel = "Grant Permissions",
+                    title = stringResource(R.string.nearby_permission_needed_title),
+                    subtitle = stringResource(R.string.add_device_permission_subtitle),
+                    actionLabel = stringResource(R.string.action_grant_permissions),
                     onActionClick = onRequestPermissionClick,
                 )
             }
         } else if (pairedDevices.isEmpty()) {
             item(key = "no_paired_devices_card") {
                 RosterEmptyOrPermissionComicCard(
-                    title = "No Paired Bluetooth Gear Found",
-                    subtitle = "Pair your earbuds, watch, or car in Android Bluetooth settings, then tap Refresh.",
-                    actionLabel = "Refresh",
+                    title = stringResource(R.string.add_device_empty_title),
+                    subtitle = stringResource(R.string.add_device_empty_subtitle),
+                    actionLabel = stringResource(R.string.action_refresh),
                     onActionClick = onRefreshClick,
                 )
             }
@@ -139,7 +141,7 @@ fun AddDeviceTab(
             // Section 1: CONNECTED NOW
             item(key = "section_connected_now") {
                 ComicRosterSectionHeader(
-                    title = "CONNECTED NOW",
+                    title = stringResource(R.string.section_connected_now),
                     count = connectedDevices.size,
                     isLiveConnectedSection = true,
                     modifier = Modifier.padding(top = 6.dp),
@@ -153,7 +155,7 @@ fun AddDeviceTab(
                         innerBorderColor = ComicInnerBevel,
                     ) {
                         Text(
-                            text = "No devices connected right now",
+                            text = stringResource(R.string.add_device_no_connected_now),
                             style = MaterialTheme.typography.bodySmall,
                             color = ComicSteelBlueGray,
                             modifier = Modifier
@@ -185,7 +187,7 @@ fun AddDeviceTab(
             // Section 2: PREVIOUSLY PAIRED
             item(key = "section_previously_paired") {
                 ComicRosterSectionHeader(
-                    title = "PREVIOUSLY PAIRED",
+                    title = stringResource(R.string.section_previously_paired),
                     count = previouslyPairedDevices.size,
                     isLiveConnectedSection = false,
                     modifier = Modifier.padding(top = 10.dp),
@@ -199,7 +201,7 @@ fun AddDeviceTab(
                         innerBorderColor = ComicInnerBevel,
                     ) {
                         Text(
-                            text = "All paired Bluetooth devices are currently connected.",
+                            text = stringResource(R.string.add_device_all_connected),
                             style = MaterialTheme.typography.bodySmall,
                             color = ComicSteelBlueGray,
                             modifier = Modifier
@@ -326,14 +328,14 @@ private fun ComicRosterDeviceCard(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Connected",
+                            text = stringResource(R.string.roster_status_connected),
                             style = MaterialTheme.typography.bodySmall,
                             color = ComicEmerald,
                             fontWeight = FontWeight.Bold,
                         )
                     } else {
                         Text(
-                            text = "Previously paired",
+                            text = stringResource(R.string.roster_status_previously_paired),
                             style = MaterialTheme.typography.bodySmall,
                             color = ComicSteelBlueGray,
                         )
@@ -351,7 +353,7 @@ private fun ComicRosterDeviceCard(
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                 ) {
                     Text(
-                        text = "Protected",
+                        text = stringResource(R.string.roster_button_protected),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
@@ -374,7 +376,7 @@ private fun ComicRosterDeviceCard(
                     contentPadding = PaddingValues(horizontal = 15.dp, vertical = 8.dp),
                 ) {
                     Text(
-                        text = "+ Add",
+                        text = stringResource(R.string.roster_button_add),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 1,
