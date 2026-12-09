@@ -12,6 +12,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import java.util.Locale
 
 class StepMonitorService : Service(), SensorEventListener {
 
@@ -83,11 +84,12 @@ class StepMonitorService : Service(), SensorEventListener {
     }
 
     private fun handleStartMonitoring(intent: Intent) {
-        val macAddress = intent.getStringExtra(EXTRA_MAC_ADDRESS)
-        if (macAddress.isNullOrBlank()) {
+        val rawMac = intent.getStringExtra(EXTRA_MAC_ADDRESS)
+        if (rawMac.isNullOrBlank()) {
             if (sessions.isEmpty()) stopSelf()
             return
         }
+        val macAddress = normalizeMac(rawMac)
 
         ActivityTransitionManager.registerTransitions(this)
 
@@ -149,11 +151,12 @@ class StepMonitorService : Service(), SensorEventListener {
     }
 
     private fun handleAcknowledgeWithMe(intent: Intent) {
-        val macAddress = intent.getStringExtra(EXTRA_MAC_ADDRESS)
-        if (macAddress.isNullOrBlank()) {
+        val rawMac = intent.getStringExtra(EXTRA_MAC_ADDRESS)
+        if (rawMac.isNullOrBlank()) {
             if (sessions.isEmpty()) stopSelf()
             return
         }
+        val macAddress = normalizeMac(rawMac)
 
         val session = sessions[macAddress]
         if (session == null) {
@@ -191,11 +194,12 @@ class StepMonitorService : Service(), SensorEventListener {
     }
 
     private fun handleDeviceReconnected(intent: Intent) {
-        val macAddress = intent.getStringExtra(EXTRA_MAC_ADDRESS)
-        if (macAddress.isNullOrBlank()) {
+        val rawMac = intent.getStringExtra(EXTRA_MAC_ADDRESS)
+        if (rawMac.isNullOrBlank()) {
             if (sessions.isEmpty()) stopSelf()
             return
         }
+        val macAddress = normalizeMac(rawMac)
 
         val removed = sessions.remove(macAddress)
         syncMonitoringState()
@@ -213,18 +217,18 @@ class StepMonitorService : Service(), SensorEventListener {
     }
 
     private fun handleCancelDevice(intent: Intent) {
-        val macAddress = intent.getStringExtra(EXTRA_MAC_ADDRESS)
-        if (macAddress.isNullOrBlank()) {
+        val rawMac = intent.getStringExtra(EXTRA_MAC_ADDRESS)
+        if (rawMac.isNullOrBlank()) {
             if (sessions.isEmpty()) stopSelf()
             return
         }
+        val macAddress = normalizeMac(rawMac)
 
-        val matchingKeys = sessions.keys.filter { it.equals(macAddress, ignoreCase = true) }
-        matchingKeys.forEach { sessions.remove(it) }
+        val removed = sessions.remove(macAddress)
         syncMonitoringState()
         NotificationHelper.cancelDeviceNotifications(this, macAddress)
 
-        if (matchingKeys.isNotEmpty()) {
+        if (removed != null) {
             DebugLog.log(this, TAG, "Device disarmed; cancelled monitoring for $macAddress")
         }
 
@@ -272,9 +276,11 @@ class StepMonitorService : Service(), SensorEventListener {
         }
 
         val connectedCarMac = intent.getStringExtra(EXTRA_MAC_ADDRESS)
+            ?.takeIf { it.isNotBlank() }
+            ?.let(::normalizeMac)
         val completedMacs = mutableListOf<String>()
         for ((macAddress, session) in sessions) {
-            if (!macAddress.equals(connectedCarMac, ignoreCase = true) &&
+            if ((macAddress != connectedCarMac) &&
                 !session.config.isSingleTierChecklist &&
                 session.tier1Shown &&
                 !session.isAcknowledged &&
@@ -576,10 +582,7 @@ class StepMonitorService : Service(), SensorEventListener {
     }
 
     private fun updateForegroundNotification() {
-        startForeground(
-            NotificationHelper.SERVICE_NOTIFICATION_ID,
-            NotificationHelper.buildServiceNotification(this, sessions.size),
-        )
+        NotificationHelper.updateServiceNotification(this, sessions.size)
     }
 
     private fun scheduleTimeoutCheck() {
@@ -661,21 +664,25 @@ class StepMonitorService : Service(), SensorEventListener {
         private const val TIMEOUT_CHECK_INTERVAL_MS = 60_000L
         private const val TAG = "StepMonitorService"
 
+        private fun normalizeMac(mac: String): String = mac.trim().uppercase(Locale.US)
+
         fun cancelDeviceWatch(context: Context, macAddress: String) {
-            NotificationHelper.cancelDeviceNotifications(context, macAddress)
+            val normalizedMac = normalizeMac(macAddress)
+            NotificationHelper.cancelDeviceNotifications(context, normalizedMac)
             val hasActiveSession = MonitoringStateHolder.activeSessions.value.keys.any {
-                it.equals(macAddress, ignoreCase = true)
+                normalizeMac(it) == normalizedMac
             }
             if (!hasActiveSession) return
 
             val cancelIntent = Intent(context, StepMonitorService::class.java).apply {
                 action = ACTION_CANCEL_DEVICE
-                putExtra(EXTRA_MAC_ADDRESS, macAddress)
+                putExtra(EXTRA_MAC_ADDRESS, normalizedMac)
             }
             try {
                 context.startService(cancelIntent)
             } catch (e: Exception) {
-                Log.w(TAG, "Failed to cancel active watch for $macAddress", e)
+                Log.w(TAG, "Failed to cancel active watch for $normalizedMac", e)
+                MonitoringStateHolder.removeSession(normalizedMac)
             }
         }
     }

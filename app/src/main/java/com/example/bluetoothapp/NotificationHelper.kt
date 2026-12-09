@@ -18,6 +18,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import java.util.Locale
 
 object NotificationHelper {
 
@@ -46,11 +47,13 @@ object NotificationHelper {
     const val SERVICE_NOTIFICATION_ID = 1000
 
     fun notificationIdFor(macAddress: String): Int {
-        return 2000 + (macAddress.hashCode() and 0x0FFF)
+        val normalized = macAddress.trim().uppercase(Locale.US)
+        return 2000 + (normalized.hashCode() and 0x0FFF)
     }
 
     fun tier3NotificationIdFor(macAddress: String): Int {
-        return 3000 + (macAddress.hashCode() and 0x0FFF)
+        val normalized = macAddress.trim().uppercase(Locale.US)
+        return 3000 + (normalized.hashCode() and 0x0FFF)
     }
 
     fun cancelDeviceNotifications(context: Context, macAddress: String) {
@@ -190,7 +193,7 @@ object NotificationHelper {
         val withMeLabel = context.getString(R.string.notif_action_with_me)
 
         val notification = NotificationCompat.Builder(context, SILENT_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+            .setSmallIcon(R.drawable.ic_shield_check)
             .setColor(COLOR_INSPECTOR_NAVY)
             .setContentTitle(context.getString(R.string.notif_tier1_title, deviceName))
             .setContentText(bodyText)
@@ -228,7 +231,7 @@ object NotificationHelper {
         val withMeLabel = context.getString(R.string.notif_action_with_me)
 
         val notification = NotificationCompat.Builder(context, URGENT_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+            .setSmallIcon(R.drawable.ic_shield_check)
             .setColor(COLOR_EXTRUSION_CRIMSON)
             .setContentTitle(context.getString(R.string.notif_tier2_title, deviceName))
             .setContentText(contentText)
@@ -270,7 +273,7 @@ object NotificationHelper {
         val withMeLabel = context.getString(R.string.notif_action_with_me)
 
         val notification = NotificationCompat.Builder(context, URGENT_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+            .setSmallIcon(R.drawable.ic_shield_check)
             .setColor(COLOR_EXTRUSION_CRIMSON)
             .setContentTitle(context.getString(R.string.notif_tier3_title))
             .setContentText(bodyText)
@@ -294,7 +297,7 @@ object NotificationHelper {
         val contentText = context.getString(R.string.notif_service_body, activeCount)
 
         return NotificationCompat.Builder(context, SERVICE_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+            .setSmallIcon(R.drawable.ic_shield_check)
             .setColor(COLOR_INSPECTOR_NAVY)
             .setContentTitle(context.getString(R.string.notif_service_title))
             .setContentText(contentText)
@@ -302,6 +305,20 @@ object NotificationHelper {
             .setOngoing(true)
             .setSilent(true)
             .build()
+    }
+
+    fun updateServiceNotification(context: Context, activeCount: Int) {
+        ensureChannels(context)
+        if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) &&
+            (ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) != PackageManager.PERMISSION_GRANTED)
+        ) {
+            return
+        }
+        NotificationManagerCompat.from(context)
+            .notify(SERVICE_NOTIFICATION_ID, buildServiceNotification(context, activeCount))
     }
 
     private fun buildContentPendingIntent(
