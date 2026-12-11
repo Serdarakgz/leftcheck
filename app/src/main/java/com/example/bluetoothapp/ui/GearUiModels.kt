@@ -110,6 +110,9 @@ fun inferGearCategory(deviceName: String): String {
         listOf(
             "ear", "bud", "pod", "beats", "sony", "bose", "jabra", "anker",
             "soundcore", "sennheiser", "headphone", "wf-", "wh-", "nothing", "audio",
+            "qcy", "haylou", "baseus", "soundpeats", "edifier", "jbl", "redmi",
+            "xiaomi", "huawei", "freebuds", "realme", "enco", "airpods", "marshall",
+            "jlab", "skullcandy", "tozo", "cmf", "earphone", "tws",
         ).any { normalized.contains(it) } -> "EARBUDS"
 
         else -> "OTHER"

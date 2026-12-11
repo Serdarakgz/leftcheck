@@ -142,6 +142,9 @@
     <string name="radar_trend_moving_away">▼ Uzaklaşıyorsun</string>
     <string name="radar_trend_holding_steady">• Sabit</string>
     <string name="radar_trend_scanning">Taranıyor…</string>
+    <string name="radar_trend_audio_only">Yalnızca Ses</string>
+    <string name="radar_trend_no_signal">Sinyal Yok</string>
+    <string name="radar_trend_standby">Beklemede</string>
 
     <string name="radar_status_live_signal">CANLI SİNYAL</string>
     <string name="radar_status_searching">ARANIYOR</string>

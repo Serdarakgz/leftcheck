@@ -1533,8 +1533,8 @@ private fun RadarTrendPill(
     reading: RadarReadingState,
     modifier: Modifier = Modifier,
 ) {
-    val (label, containerColor, contentColor) = if (reading.status == RadarStatus.LIVE_SIGNAL) {
-        when (reading.trend) {
+    val (label, containerColor, contentColor) = when (reading.status) {
+        RadarStatus.LIVE_SIGNAL -> when (reading.trend) {
             SignalTrend.GETTING_CLOSER -> Triple(
                 stringResource(R.string.radar_trend_getting_closer),
                 ComicEmerald,
@@ -1551,9 +1551,30 @@ private fun RadarTrendPill(
                 ComicSteelBlueGray,
             )
         }
-    } else {
-        Triple(
+
+        RadarStatus.SEARCHING -> Triple(
             stringResource(R.string.radar_trend_scanning),
+            ComicElevatedSlate,
+            ComicSteelBlueGray,
+        )
+
+        RadarStatus.CONNECTED_NO_RSSI -> Triple(
+            stringResource(R.string.radar_trend_audio_only),
+            ComicElevatedSlate,
+            ComicSteelBlueGray,
+        )
+
+        RadarStatus.NO_SIGNAL -> Triple(
+            stringResource(R.string.radar_trend_no_signal),
+            ComicElevatedSlate,
+            ComicSteelBlueGray,
+        )
+
+        RadarStatus.PERMISSION_REQUIRED,
+        RadarStatus.BLUETOOTH_DISABLED,
+        RadarStatus.IDLE,
+        -> Triple(
+            stringResource(R.string.radar_trend_standby),
             ComicElevatedSlate,
             ComicSteelBlueGray,
         )
@@ -2008,9 +2029,11 @@ private fun RadarContextualGuidanceCard(
                 color = ComicPaperWhite,
             )
 
-            if ((reading.status == RadarStatus.NO_SIGNAL) &&
-                (reading.sourceLabel != SignalRadarEngine.SOURCE_ANDROID_11_ZERO_GPS)
-            ) {
+            val showScanAgain = (reading.status == RadarStatus.CONNECTED_NO_RSSI) ||
+                ((reading.status == RadarStatus.NO_SIGNAL) &&
+                    (reading.sourceLabel != SignalRadarEngine.SOURCE_ANDROID_11_ZERO_GPS))
+
+            if (showScanAgain) {
                 Spacer(modifier = Modifier.height(12.dp))
                 ComicActionButton(
                     onClick = onScanAgainClick,

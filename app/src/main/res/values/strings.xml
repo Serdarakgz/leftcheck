@@ -142,6 +142,9 @@
     <string name="radar_trend_moving_away">▼ Moving Away</string>
     <string name="radar_trend_holding_steady">• Holding Steady</string>
     <string name="radar_trend_scanning">Scanning…</string>
+    <string name="radar_trend_audio_only">Audio Only</string>
+    <string name="radar_trend_no_signal">No Signal</string>
+    <string name="radar_trend_standby">Idle</string>
 
     <string name="radar_status_live_signal">LIVE SIGNAL</string>
     <string name="radar_status_searching">SEARCHING</string>
