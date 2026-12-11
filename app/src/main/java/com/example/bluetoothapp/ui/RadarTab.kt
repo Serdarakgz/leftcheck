@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,8 +46,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -175,6 +178,12 @@ fun RadarTab(
     onRefreshClick: () -> Unit,
     onRequestPermissionClick: () -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(
+        start = 16.dp,
+        top = 12.dp,
+        end = 16.dp,
+        bottom = 110.dp,
+    ),
 ) {
     val savedByMac = remember(monitoredDevices) {
         monitoredDevices.associateBy { it.macAddress }
@@ -231,6 +240,7 @@ fun RadarTab(
             onOpenGuideClick = { showGuideDialog = true },
             onSelectTarget = { candidate -> activeTargetSnapshot = candidate },
             modifier = modifier,
+            contentPadding = contentPadding,
         )
     } else {
         ActiveRadarTrackerView(
@@ -239,6 +249,7 @@ fun RadarTab(
             onBackToPicker = { activeTargetSnapshot = null },
             onOpenGuideClick = { showGuideDialog = true },
             modifier = modifier,
+            contentPadding = contentPadding,
         )
     }
 }
@@ -252,6 +263,12 @@ private fun RadarTargetPickerView(
     onOpenGuideClick: () -> Unit,
     onSelectTarget: (RadarCandidateUi) -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(
+        start = 16.dp,
+        top = 12.dp,
+        end = 16.dp,
+        bottom = 110.dp,
+    ),
 ) {
     val context = LocalContext.current
     val latestOnRefreshClick by rememberUpdatedState(onRefreshClick)
@@ -347,13 +364,10 @@ private fun RadarTargetPickerView(
     }
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = 16.dp,
-            top = 12.dp,
-            end = 16.dp,
-            bottom = 110.dp,
-        ),
+        modifier = modifier
+            .fillMaxSize()
+            .consumeWindowInsets(contentPadding),
+        contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "radar_picker_header") {
@@ -777,6 +791,12 @@ private fun ActiveRadarTrackerView(
     onBackToPicker: () -> Unit,
     onOpenGuideClick: () -> Unit,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(
+        start = 16.dp,
+        top = 12.dp,
+        end = 16.dp,
+        bottom = 110.dp,
+    ),
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -1234,13 +1254,10 @@ private fun ActiveRadarTrackerView(
     }
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = 16.dp,
-            top = 12.dp,
-            end = 16.dp,
-            bottom = 110.dp,
-        ),
+        modifier = modifier
+            .fillMaxSize()
+            .consumeWindowInsets(contentPadding),
+        contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "active_radar_top_bar") {
@@ -2038,6 +2055,7 @@ private fun AudioPingSafetyDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(20.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2155,6 +2173,7 @@ private fun RadarGuideDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(20.dp),
             ) {
                 Text(

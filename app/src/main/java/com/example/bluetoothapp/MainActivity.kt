@@ -20,8 +20,19 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -36,8 +47,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -60,6 +74,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         setContent {
             BluetoothAppTheme {
@@ -311,9 +326,51 @@ fun LeftCheckScreen(
         )
     }
 
+    val safeBarInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+
     ComicRayBackground(modifier = modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            BrandHeader()
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = ComposeColor.Transparent,
+            contentWindowInsets = safeBarInsets,
+            topBar = {
+                BrandHeader()
+            },
+            bottomBar = {
+                if (!showAddDeviceScreen) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        FloatingNavIsland(
+                            selectedTab = selectedTab,
+                            armedCount = armedCount,
+                            onSelectTab = { nextTab ->
+                                if (nextTab == LeftCheckTab.RADAR) {
+                                    onRefreshClick()
+                                }
+                                selectedTab = nextTab
+                            },
+                        )
+                    }
+                }
+            },
+        ) { innerPadding ->
+            val layoutDirection = LocalLayoutDirection.current
+            val screenContentPadding = PaddingValues(
+                start = 16.dp + innerPadding.calculateStartPadding(layoutDirection),
+                top = 12.dp,
+                end = 16.dp + innerPadding.calculateEndPadding(layoutDirection),
+                bottom = (if (showAddDeviceScreen) 24.dp else 16.dp) +
+                    innerPadding.calculateBottomPadding(),
+            )
+            val bodyModifier = Modifier
+                .fillMaxSize()
+                .padding(top = innerPadding.calculateTopPadding())
+                .consumeWindowInsets(
+                    PaddingValues(top = innerPadding.calculateTopPadding()),
+                )
+                .clipToBounds()
 
             if (showAddDeviceScreen) {
                 AddDeviceTab(
@@ -334,18 +391,15 @@ fun LeftCheckScreen(
                             ),
                         )
                     },
-                    modifier = Modifier
-                        .weight(1f)
-                        .clipToBounds(),
+                    modifier = bodyModifier,
+                    contentPadding = screenContentPadding,
                 )
             } else {
                 Crossfade(
                     targetState = selectedTab,
                     animationSpec = tween(durationMillis = 200),
                     label = "tabCrossfade",
-                    modifier = Modifier
-                        .weight(1f)
-                        .clipToBounds(),
+                    modifier = bodyModifier,
                 ) { tab ->
                     when (tab) {
                         LeftCheckTab.HOME -> {
@@ -379,6 +433,7 @@ fun LeftCheckScreen(
                                 },
                                 onOpenLogsClick = { showLogsDialog = true },
                                 onRefreshClick = onRefreshClick,
+                                contentPadding = screenContentPadding,
                             )
                         }
 
@@ -389,29 +444,18 @@ fun LeftCheckScreen(
                                 hasBluetoothPermission = hasBluetoothPermission,
                                 onRefreshClick = onRefreshClick,
                                 onRequestPermissionClick = onRequestPermissionClick,
+                                contentPadding = screenContentPadding,
                             )
                         }
 
                         LeftCheckTab.HOW_IT_WORKS -> {
-                            HowItWorksTab()
+                            HowItWorksTab(
+                                contentPadding = screenContentPadding,
+                            )
                         }
                     }
                 }
             }
-        }
-
-        if (!showAddDeviceScreen) {
-            FloatingNavIsland(
-                selectedTab = selectedTab,
-                armedCount = armedCount,
-                onSelectTab = { nextTab ->
-                    if (nextTab == LeftCheckTab.RADAR) {
-                        onRefreshClick()
-                    }
-                    selectedTab = nextTab
-                },
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
         }
     }
 }

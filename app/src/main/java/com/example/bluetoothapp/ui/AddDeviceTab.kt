@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,6 +53,12 @@ fun AddDeviceTab(
     onToggleDeviceArmed: (PairedDeviceInfo, MonitoredDevice?, Boolean, String) -> Unit,
     modifier: Modifier = Modifier,
     onBackClick: (() -> Unit)? = null,
+    contentPadding: PaddingValues = PaddingValues(
+        start = 16.dp,
+        top = 12.dp,
+        end = 16.dp,
+        bottom = if (onBackClick != null) 32.dp else 110.dp,
+    ),
 ) {
     val savedByMac = remember(monitoredDevices) {
         monitoredDevices.associateBy { it.macAddress }
@@ -64,13 +71,10 @@ fun AddDeviceTab(
     }
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = 16.dp,
-            top = 12.dp,
-            end = 16.dp,
-            bottom = if (onBackClick != null) 32.dp else 110.dp,
-        ),
+        modifier = modifier
+            .fillMaxSize()
+            .consumeWindowInsets(contentPadding),
+        contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "add_tab_header") {
